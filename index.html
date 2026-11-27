@@ -845,6 +845,7 @@
 
       <div class="grid-3" style="margin-bottom:10px;">
         <button class="btn btn-emerald" style="margin-top:0;" onclick="setCrystalLiveMode()">🟢 عودة للبث المباشر (LIVE)</button>
+        <button class="btn btn-violet" id="btn_enable_notif" style="margin-top:0;" onclick="enableCrystalNotifications()">🔔 تفعيل إشعارات الخلفية</button>
         <button class="btn btn-rose" style="margin-top:0;" onclick="exportPDFReport('crystal')">📄 تصدير PDF للبلورة والـ 24 ساعة</button>
         <button class="btn btn-cyan" style="margin-top:0;" onclick="quickCopyFromTab('crystal')">📋 نسخ تقرير البلورة</button>
       </div>
@@ -2621,6 +2622,48 @@ function playCrystalChime(isPositive) {
   } catch (e) {}
 }
 
+
+function enableCrystalNotifications() {
+  if (!("Notification" in window)) {
+    showToast("⚠️ المتصفح ده لا يدعم إشعارات الخلفية", true);
+    return;
+  }
+  Notification.requestPermission().then(perm => {
+    const btn = document.getElementById('btn_enable_notif');
+    if (perm === "granted") {
+      if (btn) btn.textContent = "🔔 الإشعارات مفعّلة ✓";
+      showToast("✅ تم تفعيل إشعارات البلورة بنجاح!");
+      new Notification("🔮 مرصد محل لامير نشط الآن", {
+        body: "هيوصلك إشعار فوري هنا أول ما لون البلورة السحرية يتغير.",
+        dir: "rtl",
+        lang: "ar"
+      });
+    } else {
+      showToast("⚠️ تم رفض إذن الإشعارات — فعّله من إعدادات المتصفح", true);
+    }
+  });
+}
+
+function sendCrystalBrowserNotification(evalData) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    const tierShort = evalData.tier.name.split('—')[0].trim();
+    const n = new Notification(`🔮 البلورة أصبحت: ${tierShort} (${evalData.score}%)`, {
+      body: `${evalData.tier.headline}
+${evalData.tier.action}`,
+      dir: "rtl",
+      lang: "ar",
+      tag: "lamer-crystal-alert",
+      renotify: true
+    });
+    n.onclick = () => {
+      window.focus();
+      openCrystalFromFloating();
+      n.close();
+    };
+  } catch (e) {}
+}
+
 function showCrystalChangeAlert(evalData, isManualTest = false) {
   const box = document.getElementById('crystal-change-alert');
   if (!box) return;
@@ -2631,6 +2674,7 @@ function showCrystalChangeAlert(evalData, isManualTest = false) {
   document.getElementById('ca_body').innerHTML = `<strong>${evalData.tier.headline}</strong><br>${evalData.tier.action}`;
   box.classList.add('show');
   playCrystalChime(evalData.score >= 50);
+  if (!isManualTest) sendCrystalBrowserNotification(evalData);
   clearTimeout(_alertHideTimer);
   _alertHideTimer = setTimeout(() => box.classList.remove('show'), 9000);
 }
