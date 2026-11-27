@@ -1,0 +1,3387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مستكشف الفلك الفيدي الشامل v2.5 | Jyotish Master Suite</title>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root {
+    --bg: #070913;
+    --card: #111629;
+    --card-alt: #18203a;
+    --border: #263156;
+    --gold: #f5b942;
+    --gold-dim: rgba(245, 185, 66, 0.14);
+    --cyan: #38bdf8;
+    --emerald: #10b981;
+    --rose: #f43f5e;
+    --violet: #a855f7;
+    --amber: #f59e0b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; overflow-x: hidden; }
+  header { background: linear-gradient(180deg, #131a33 0%, var(--bg) 100%); padding: 14px 14px 10px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+  .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 1120px; margin: 0 auto; gap: 10px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 1.15rem; color: var(--gold); display: flex; align-items: center; gap: 8px; }
+  .badge-status { background: rgba(16,185,129,0.15); color: var(--emerald); border: 1px solid rgba(16,185,129,0.4); font-size: 0.72rem; padding: 4px 10px; border-radius: 20px; font-weight: 700; }
+  .container { max-width: 1120px; margin: 0 auto; padding: 12px; }
+  .nav-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px; background: #0b0f1f; border-bottom: 1px solid var(--border); scrollbar-width: none; position: sticky; top: 52px; z-index: 45; }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-btn { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 9px 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: 0.2s; display: flex; align-items: center; gap: 6px; }
+  .nav-btn.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+  .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
+  .card-title { font-size: 0.98rem; font-weight: 700; color: var(--gold); margin: 0 0 12px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  @media (max-width: 680px) { .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea { width: 100%; background: var(--card-alt); border: 1px solid var(--border); color: var(--text); padding: 9px 10px; border-radius: 9px; font-size: 0.9rem; outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+  .btn { background: linear-gradient(135deg, #f5b942, #d97706); color: #090d16; border: none; border-radius: 10px; padding: 11px 16px; font-weight: 800; font-size: 0.88rem; cursor: pointer; width: 100%; margin-top: 8px; transition: 0.2s; }
+  .btn:active { transform: scale(0.98); }
+  .btn-sm { padding: 6px 11px; font-size: 0.78rem; width: auto; margin-top: 0; border-radius: 8px; }
+  .btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
+  .btn-cyan { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #06101c; }
+  .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #04130d; }
+  .btn-rose { background: linear-gradient(135deg, #f43f5e, #be123c); color: #fff; }
+  .btn-violet { background: linear-gradient(135deg, #a855f7, #7e22ce); color: #fff; }
+  .stat-box { background: var(--card-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+  .stat-lbl { font-size: 0.72rem; color: var(--muted); }
+  .stat-val { font-size: 0.92rem; font-weight: 800; color: var(--gold); margin-top: 3px; }
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+  th, td { padding: 8px 8px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { background: #161e38; color: var(--gold); font-weight: 700; }
+  .tag { display: inline-block; padding: 2px 7px; border-radius: 12px; font-size: 0.7rem; font-weight: 700; margin-inline-start: 3px; }
+  .tag-pos { background: rgba(16,185,129,0.16); color: var(--emerald); border: 1px solid rgba(16,185,129,0.35); }
+  .tag-neg { background: rgba(244,63,94,0.16); color: var(--rose); border: 1px solid rgba(244,63,94,0.35); }
+  .tag-neu { background: rgba(56,189,248,0.16); color: var(--cyan); border: 1px solid rgba(56,189,248,0.35); }
+  .tag-gold { background: rgba(245,185,66,0.18); color: var(--gold); border: 1px solid rgba(245,185,66,0.4); }
+  .chart-svg-box { width: 100%; max-width: 410px; margin: 0 auto; aspect-ratio: 1/1; background: #0c1122; border: 2px solid var(--gold); border-radius: 10px; }
+  .report-block { background: var(--card-alt); border-right: 3px solid var(--gold); padding: 11px 13px; border-radius: 8px; margin-bottom: 10px; line-height: 1.65; font-size: 0.87rem; }
+  .report-block h4 { margin: 0 0 5px 0; color: var(--gold); font-size: 0.93rem; }
+  .family-member-card { background: var(--card-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .palm-canvas-wrap { position: relative; width: 100%; max-width: 380px; margin: 10px auto; border: 2px solid var(--border); border-radius: 14px; overflow: hidden; background: #090d1a; aspect-ratio: 3/4; display: flex; align-items: center; justify-content: center; }
+  .palm-canvas-wrap video, .palm-canvas-wrap canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .palm-stencil-overlay { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+  .palm-stencil-overlay svg { width: 92%; height: 92%; transition: transform 0.25s ease; }
+  .palm-stencil-overlay.mirror svg { transform: scaleX(-1); }
+  .palm-guide-badge { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(7,9,19,0.78); color: var(--gold); border: 1px solid var(--gold); padding: 4px 12px; border-radius: 20px; font-size: 0.76rem; font-weight: 700; white-space: nowrap; z-index: 5; }
+  .hand-toggle { display: flex; gap: 8px; margin-bottom: 10px; }
+  .hand-toggle button { flex: 1; padding: 9px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-alt); color: var(--muted); font-weight: 700; cursor: pointer; font-size: 0.84rem; }
+  .hand-toggle button.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+  canvas { max-width: 100%; height: auto; display: block; }
+  .sub-pills { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .pill { background: var(--card-alt); border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; cursor: pointer; font-weight: 600; }
+  .pill.active { background: var(--gold); color: #090d16; border-color: var(--gold); }
+  .progress-bar { width: 100%; height: 8px; background: #0b1021; border-radius: 10px; overflow: hidden; margin-top: 6px; }
+  .progress-fill { height: 100%; border-radius: 10px; transition: width 0.4s ease; }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px); background: #10b981; color: #04130d; padding: 10px 18px; border-radius: 10px; font-weight: 800; font-size: 0.86rem; box-shadow: 0 8px 24px rgba(0,0,0,0.5); z-index: 999; opacity: 0; transition: all 0.3s ease; max-width: 92vw; text-align: center; }
+  #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  #toast.error { background: #f43f5e; color: #fff; }
+
+  /* ==================== MAGIC CRYSTAL (LA MER 24H OBSERVATORY) ==================== */
+  .crystal-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 22px 12px 16px;
+    background: radial-gradient(circle at 50% 42%, rgba(30,41,82,0.55) 0%, #070913 75%);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .crystal-live-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .live-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 10px #10b981;
+    animation: pulseLive 1.4s infinite;
+    margin-inline-end: 6px;
+  }
+  @keyframes pulseLive {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+  .orb-container {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 6px auto 14px;
+  }
+  .orb-ring {
+    position: absolute;
+    inset: -10px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(245, 185, 66, 0.35);
+    animation: spinSlow 24s linear infinite;
+    pointer-events: none;
+  }
+  .orb-ring-2 {
+    position: absolute;
+    inset: -20px;
+    border-radius: 50%;
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    animation: spinRev 36s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes spinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+  .crystal-orb {
+    width: 196px;
+    height: 196px;
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.28) 0%, rgba(15,23,42,0.75) 58%, rgba(5,8,20,0.96) 100%);
+    border: 2px solid rgba(255,255,255,0.22);
+    box-shadow: 0 0 45px var(--orb-glow, rgba(16,185,129,0.55)), inset 0 0 36px var(--orb-glow, rgba(16,185,129,0.55));
+    transition: box-shadow 0.6s ease, border-color 0.6s ease;
+    z-index: 2;
+  }
+  .crystal-core {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, var(--orb-color, #10b981) 42%, transparent 74%);
+    box-shadow: 0 0 40px 14px var(--orb-color, #10b981);
+    position: absolute;
+    opacity: 0.92;
+    animation: corePulse 2.6s ease-in-out infinite;
+    transition: background 0.6s ease, box-shadow 0.6s ease;
+  }
+  @keyframes corePulse {
+    0%, 100% { transform: scale(0.95); opacity: 0.86; }
+    50% { transform: scale(1.09); opacity: 1; }
+  }
+  .crystal-orb-text {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 0 6px rgba(0,0,0,0.9);
+  }
+  .crystal-score { font-size: 2.1rem; font-weight: 900; color: #fff; line-height: 1; }
+  .crystal-tier-name { font-size: 0.84rem; font-weight: 800; color: #fff; margin-top: 4px; }
+  .crystal-base {
+    width: 120px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, var(--orb-color, #10b981) 0%, transparent 72%);
+    opacity: 0.45;
+    margin-top: -6px;
+    filter: blur(4px);
+    transition: background 0.6s ease;
+  }
+  .crystal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    margin: 10px 0 6px;
+  }
+  .legend-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    padding: 4px 9px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .radar-24h {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+  @media (max-width: 540px) { .radar-24h { grid-template-columns: repeat(4, 1fr); } }
+  .radar-cell {
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 7px 4px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.2s;
+    position: relative;
+  }
+  .radar-cell:hover { transform: translateY(-2px); }
+  .radar-cell.current-hr { border-width: 2px; border-color: #fff; box-shadow: 0 0 12px rgba(255,255,255,0.3); }
+  .radar-cell .rc-hr { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+  .radar-cell .rc-dot { width: 13px; height: 13px; border-radius: 50%; margin: 4px auto; }
+  .radar-cell .rc-sc { font-size: 0.74rem; font-weight: 800; color: #fff; }
+
+  /* 60-Minute Future Forecast Strip below Crystal Orb */
+  .crystal-future-box {
+    width: 100%;
+    max-width: 620px;
+    margin-top: 14px;
+    background: rgba(17, 22, 41, 0.88);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .future-alert-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    text-align: center;
+    font-size: 0.84rem;
+    font-weight: 800;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: rgba(24, 32, 58, 0.95);
+    border-right: 4px solid var(--gold);
+    margin-bottom: 10px;
+    line-height: 1.55;
+  }
+  .future-timeline-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .future-timeline-bar {
+    display: flex;
+    width: 100%;
+    height: 18px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: #0b1021;
+    box-shadow: inset 0 1px 4px rgba(0,0,0,0.6);
+  }
+  .future-seg {
+    flex: 1;
+    height: 100%;
+    cursor: pointer;
+    transition: filter 0.15s, transform 0.15s;
+    position: relative;
+  }
+  .future-seg:hover {
+    filter: brightness(1.25);
+  }
+  .future-seg.change-point {
+    box-shadow: inset 2px 0 0 #ffffff, inset -2px 0 0 #ffffff;
+    z-index: 2;
+  }
+  .future-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 5px;
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-weight: 700;
+    direction: ltr;
+  }
+  .future-subnote {
+    text-align: center;
+    font-size: 0.73rem;
+    color: var(--cyan);
+    margin-top: 5px;
+  }
+
+
+
+  /* ==================== FAMILY 4-QUADRANT CRYSTAL ==================== */
+  .fam-crystal-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 12px 16px;
+    background: radial-gradient(circle at 50% 42%, rgba(30,41,82,0.58) 0%, #070913 78%);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .fam-orb-wrap {
+    position: relative;
+    width: 276px;
+    height: 276px;
+    margin: 8px auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fam-orb-ring {
+    position: absolute;
+    inset: -10px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(245, 185, 66, 0.38);
+    animation: spinSlow 28s linear infinite;
+    pointer-events: none;
+  }
+  .fam-orb-svg {
+    width: 266px;
+    height: 266px;
+    border-radius: 50%;
+    box-shadow: 0 0 38px rgba(56, 189, 248, 0.25), inset 0 0 28px rgba(0, 0, 0, 0.7);
+    overflow: visible;
+  }
+  .fam-quad {
+    cursor: pointer;
+    transition: filter 0.3s ease, opacity 0.3s ease;
+  }
+  .fam-quad:hover {
+    filter: brightness(1.18);
+  }
+  .fam-center-hub {
+    position: absolute;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #1e293b 0%, #090d1a 85%);
+    border: 2.5px solid var(--gold);
+    box-shadow: 0 0 24px rgba(0,0,0,0.85), 0 0 18px var(--fam-hub-glow, rgba(245,185,66,0.5));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    z-index: 4;
+    pointer-events: none;
+    transition: border-color 0.5s ease, box-shadow 0.5s ease;
+  }
+  .fam-hub-pct { font-size: 1.45rem; font-weight: 900; color: #fff; line-height: 1.05; }
+  .fam-hub-lbl { font-size: 0.63rem; font-weight: 700; color: var(--gold); margin-top: 2px; }
+  .fam-summary-banner {
+    width: 100%;
+    max-width: 640px;
+    background: rgba(24, 32, 58, 0.92);
+    border: 1px solid var(--border);
+    border-right: 4px solid var(--gold);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    line-height: 1.65;
+    margin-top: 6px;
+    text-align: center;
+  }
+  .fam-quad-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 560px) { .fam-quad-cards { grid-template-columns: 1fr; } }
+  .fam-q-card {
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-right: 4px solid var(--emerald);
+    border-radius: 12px;
+    padding: 11px 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .fam-q-card.highlight-card {
+    transform: scale(1.02);
+    box-shadow: 0 0 18px rgba(245,185,66,0.35);
+  }
+  .fam-q-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 6px;
+  }
+  .fam-q-name { font-size: 0.96rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px; }
+  .fam-q-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .fam-q-score { font-size: 0.95rem; font-weight: 900; }
+  .fam-q-advice { font-size: 0.82rem; line-height: 1.6; color: var(--text); margin: 4px 0; }
+  .fam-q-meta { font-size: 0.72rem; color: var(--muted); margin-top: 5px; }
+
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<header>
+  <div class="header-top">
+    <h1><span>🕉️</span> مستكشف الفلك الفيدي الشامل v2.5 | Jyotish Master Suite</h1>
+    <span class="badge-status" id="engine_badge">● جاري فحص المحرك...</span>
+  </div>
+</header>
+
+<nav class="nav-tabs">
+  <button class="nav-btn active" onclick="switchTab('tab-individual', this)">👤 التحليل الفردي وآلة الزمن</button>
+  <button class="nav-btn" onclick="switchTab('tab-crystal', this)">🔮 البلورة السحرية (لامير 24h)</button>
+  <button class="nav-btn" onclick="switchTab('tab-family-crystal', this)">💠 البلورة العائلية (4 أرباع)</button>
+  <button class="nav-btn" onclick="switchTab('tab-synastry', this)">💞 تحليل الشريكين</button>
+  <button class="nav-btn" onclick="switchTab('tab-family', this)">👨‍👩‍👧‍👦 التحليل الأسري (حتى 10)</button>
+  <button class="nav-btn" onclick="switchTab('tab-palmistry', this)">✋ قراءة الكف</button>
+  <button class="nav-btn" onclick="switchTab('tab-compass', this)">🧭 البوصلة والمواقيت الذهبية</button>
+  <button class="nav-btn" onclick="switchTab('tab-export', this)">📤 مركز التصدير (PDF / نص)</button>
+</nav>
+
+<div class="container">
+  <!-- ==================== TAB 1: INDIVIDUAL & TIME MACHINE ==================== -->
+  <div id="tab-individual" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">
+        <span>بيانات الميلاد الفلكية (الفرد الأساسي)</span>
+        <button class="btn btn-sm btn-outline" onclick="loadSamplePrimary()">بيانات تجريبية</button>
+      </div>
+      <div class="grid-2">
+        <div><label>الاسم</label><input type="text" id="p_name" value="مينا سمير"></div>
+        <div><label>مدينة الميلاد</label><select id="p_city"></select></div>
+      </div>
+      <div class="grid-3" style="margin-top:8px;">
+        <div><label>اليوم</label><input type="number" id="p_day" value="21" min="1" max="31"></div>
+        <div><label>الشهر</label><input type="number" id="p_month" value="5" min="1" max="12"></div>
+        <div><label>السنة</label><input type="number" id="p_year" value="1985" min="1900" max="2050"></div>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <div><label>الساعة (0-23)</label><input type="number" id="p_hour" value="14" min="0" max="23"></div>
+        <div><label>الدقيقة (0-59)</label><input type="number" id="p_min" value="0" min="0" max="59"></div>
+      </div>
+      <button class="btn" onclick="runPrimaryAnalysis()">احسب الخريطة الفيدية ومصفوفة الـ 32 مؤشر</button>
+    </div>
+
+    <div id="primary-results" style="display:none;">
+      <div class="grid-3" style="margin-bottom:10px;">
+        <button class="btn btn-rose" style="margin-top:0;" onclick="exportPDFReport('individual')">📄 تصدير PDF (الفرد + آلة الزمن)</button>
+        <button class="btn btn-emerald" style="margin-top:0;" onclick="quickCopyFromTab('individual')">📋 نسخ النص المنظم</button>
+        <button class="btn btn-violet" style="margin-top:0;" id="btn_speak" onclick="toggleSpeakReport()">🔊 استماع صوتي</button>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:12px;">
+        <div class="stat-box"><div class="stat-lbl">الطالع (Lagna)</div><div class="stat-val" id="res_lagna">-</div></div>
+        <div class="stat-box"><div class="stat-lbl">البرج القمري (Rashi)</div><div class="stat-val" id="res_rashi">-</div></div>
+        <div class="stat-box"><div class="stat-lbl">النكشاترا (Nakshatra)</div><div class="stat-val" id="res_nak">-</div></div>
+        <div class="stat-box"><div class="stat-lbl">الداشا (كبرى/صغرى/دقيقة)</div><div class="stat-val" id="res_dasha">-</div></div>
+      </div>
+
+      <div class="sub-pills">
+        <button class="pill active" onclick="switchSub('ind-charts', this)">الخرائط الـ 16</button>
+        <button class="pill" onclick="switchSub('ind-planets', this)">الكواكب والاحتراق والقوة</button>
+        <button class="pill" onclick="switchSub('ind-timemachine', this)">⏳ آلة الزمن (يومي / عام قادم / ماضي)</button>
+        <button class="pill" onclick="switchSub('ind-yogas', this)">اليوغا والدوشا والتقرير</button>
+      </div>
+
+      <!-- Sub 1: 16 Vargas Charts -->
+      <div id="ind-charts" class="ind-sub">
+        <div class="card">
+          <div class="card-title">
+            <span>الخريطة الفلكية الفيدية (النظام الشمالي)</span>
+            <select id="varga_select" style="width:auto;" onchange="renderVargaChart()">
+              <option value="D1">D1 - خريطة الطالع الأساسية (Rasi)</option>
+              <option value="D2">D2 - خريطة المال والثروة (Hora)</option>
+              <option value="D3">D3 - خريطة الأخوة والشجاعة (Drekkana)</option>
+              <option value="D4">D4 - خريطة العقارات والممتلكات (Chaturthamsa)</option>
+              <option value="D7">D7 - خريطة الأبناء والإبداع (Saptamsa)</option>
+              <option value="D9">D9 - خريطة الزواج وقوة الكواكب (Navamsa)</option>
+              <option value="D10">D10 - خريطة العمل والسلطة (Dashamsa)</option>
+              <option value="D12">D12 - خريطة الوالدين (Dwadasamsa)</option>
+              <option value="D16">D16 - خريطة المركبات والرفاهية (Shodasamsa)</option>
+              <option value="D20">D20 - خريطة الروحانيات (Vimsamsa)</option>
+              <option value="D24">D24 - خريطة التعليم والمعرفة (Chaturvimsamsa)</option>
+              <option value="D27">D27 - خريطة القوة الجسدية (Saptavimsamsa)</option>
+              <option value="D30">D30 - خريطة المحن والوقاية (Trimsamsa)</option>
+              <option value="D40">D40 - خريطة الإرث الأمومي (Khavedamsa)</option>
+              <option value="D45">D45 - خريطة الإرث الأبوي (Akshavedamsa)</option>
+              <option value="D60">D60 - خريطة الكارما الدقيقة (Shastiamsa)</option>
+            </select>
+          </div>
+          <div class="chart-svg-box" id="north-chart-container"></div>
+        </div>
+      </div>
+
+      <!-- Sub 2: Planets & Strength -->
+      <div id="ind-planets" class="ind-sub" style="display:none;">
+        <div class="card">
+          <div class="card-title">جدول الكواكب الفيدية (Lahiri Nirayana • Vargottama • Asta)</div>
+          <div class="table-wrap">
+            <table id="planets-table">
+              <thead>
+                <tr><th>الكوكب</th><th>البرج الفيدي</th><th>الدرجة</th><th>البيت</th><th>النكشاترا (الربع)</th><th>الحالة والخصائص</th><th>القوة</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub 3: Time Machine -->
+      <div id="ind-timemachine" class="ind-sub" style="display:none;">
+        <div class="card">
+          <div class="card-title">⏳ آلة الزمن الفلكية (تارا بالا • سادي ساتي • استشراف المستقبل)</div>
+          <div class="grid-3">
+            <div><label>تاريخ الفحص اليومي</label><input type="date" id="tm_date" onchange="updateTimeMachine()"></div>
+            <div>
+              <label>نطاق الاستشراف المستقبلي</label>
+              <select id="tm_future_months" onchange="updateTimeMachine()">
+                <option value="3">3 أشهر قادمة</option>
+                <option value="6">6 أشهر قادمة</option>
+                <option value="12" selected>سنة كاملة قادمة (12 شهر)</option>
+              </select>
+            </div>
+            <div>
+              <label>مسح السنوات الماضية</label>
+              <select id="tm_past_years" onchange="updateTimeMachine()">
+                <option value="3">آخر 3 سنوات</option>
+                <option value="5" selected>آخر 5 سنوات</option>
+                <option value="10">آخر 10 سنوات</option>
+              </select>
+            </div>
+          </div>
+          <div id="tm-daily-box" style="margin-top:12px;"></div>
+          <div id="tm-future-box" style="margin-top:12px;"></div>
+          <div id="tm-past-box" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- Sub 4: Yogas & Report -->
+      <div id="ind-yogas" class="ind-sub" style="display:none;">
+        <div class="card">
+          <div class="card-title">كاشف اليوغا والدوشا والتقرير التحليلي</div>
+          <div id="yogas-list"></div>
+          <div id="ind-narrative"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: SYNASTRY (TWO PARTNERS) ==================== -->
+  <div id="tab-synastry" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>💞 تحليل الشريكين (Ashtakoot الحقيقي الـ 8 معايير + Gochara متعدد الكواكب)</span></div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">يعتمد الطرف الأول تلقائياً على البيانات المدخلة في التاب الأول، أدخل بيانات الطرف الثاني:</p>
+      <div class="grid-2">
+        <div><label>اسم الشريك</label><input type="text" id="s_name" value="ساندرا جمال"></div>
+        <div><label>مدينة الميلاد</label><select id="s_city"></select></div>
+      </div>
+      <div class="grid-3" style="margin-top:8px;">
+        <div><label>اليوم</label><input type="number" id="s_day" value="28" min="1" max="31"></div>
+        <div><label>الشهر</label><input type="number" id="s_month" value="4" min="1" max="12"></div>
+        <div><label>السنة</label><input type="number" id="s_year" value="1991" min="1900" max="2050"></div>
+      </div>
+      <div class="grid-3" style="margin-top:8px;">
+        <div><label>الساعة</label><input type="number" id="s_hour" value="14" min="0" max="23"></div>
+        <div><label>الدقيقة</label><input type="number" id="s_min" value="0" min="0" max="59"></div>
+        <div><label>تاريخ تقييم العلاقة</label><input type="date" id="syn_date"></div>
+      </div>
+      <button class="btn" onclick="runSynastryAnalysis()">تحليل العلاقة الآن ومستقبلاً لمدة عام</button>
+    </div>
+
+    <div id="synastry-results" style="display:none;">
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button class="btn btn-rose" style="margin-top:0;" onclick="exportPDFReport('synastry')">📄 تصدير PDF (تحليل الشريكين)</button>
+        <button class="btn btn-emerald" style="margin-top:0;" onclick="quickCopyFromTab('synastry')">📋 نسخ بيانات الشريكين</button>
+      </div>
+      <div class="grid-3" style="margin-bottom:12px;">
+        <div class="stat-box"><div class="stat-lbl">نقاط التوافق (Ashtakoot)</div><div class="stat-val" id="syn_score">-</div></div>
+        <div class="stat-box"><div class="stat-lbl">تطابق خريطة الزواج (D9)</div><div class="stat-val" id="syn_d9">-</div></div>
+        <div class="stat-box"><div class="stat-lbl">مؤشر العلاقة اليوم (5 كواكب)</div><div class="stat-val" id="syn_today_idx">-</div></div>
+      </div>
+      <div class="card" id="syn_live_report"></div>
+      <div class="card" id="syn_ashtakoot_table"></div>
+      <div class="card" id="syn_year_forecast"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: FAMILY MATRIX (UP TO 10 MEMBERS) ==================== -->
+  <div id="tab-family" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>👨‍👩‍👧‍👦 مصفوفة التحليل الأسري والشبكي (من 2 إلى 10 أفراد — محفوظة تلقائياً)</span>
+        <button class="btn btn-sm btn-outline" onclick="loadSampleFamily()">تحميل أسرة تجريبية (4 أفراد)</button>
+      </div>
+      <div class="grid-3">
+        <div><label>اسم الفرد</label><input type="text" id="f_name" placeholder="مثال: هيفن"></div>
+        <div>
+          <label>صفة القرابة لرب الأسرة</label>
+          <select id="f_role">
+            <option value="self">رب الأسرة</option>
+            <option value="spouse">زوج / زوجة</option>
+            <option value="daughter">ابنة</option>
+            <option value="son">ابن</option>
+            <option value="father">أب</option>
+            <option value="mother">أم</option>
+            <option value="sibling">أخ / أخت</option>
+            <option value="partner">شريك عمل / صديق</option>
+          </select>
+        </div>
+        <div><label>مدينة الميلاد</label><select id="f_city"></select></div>
+      </div>
+      <div class="grid-4" style="margin-top:8px;">
+        <div><label>اليوم</label><input type="number" id="f_day" value="30" min="1" max="31"></div>
+        <div><label>الشهر</label><input type="number" id="f_month" value="6" min="1" max="12"></div>
+        <div><label>السنة</label><input type="number" id="f_year" value="2016" min="1900" max="2050"></div>
+        <div><label>الساعة:الدقيقة</label><input type="time" id="f_time" value="12:00"></div>
+      </div>
+      <button class="btn btn-cyan" onclick="addFamilyMember()">+ إضافة الفرد إلى المصفوفة الأسرية</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>أفراد الأسرة المسجلون (<span id="fam_count">0</span>/10)</span>
+        <button class="btn btn-sm btn-rose" onclick="clearFamily()">مسح الكل</button>
+      </div>
+      <div id="family-list"></div>
+      <button class="btn" onclick="analyzeFamilyMatrix()">تشغيل نموذج تحليل العلاقات الأسرية المعقدة</button>
+    </div>
+    <div id="family-analysis-output" style="display:none;"></div>
+  </div>
+
+  <!-- ==================== TAB 4: PALMISTRY (LIVE CAMERA + HOLLOW STENCIL + REAL CV) ==================== -->
+  <div id="tab-palmistry" class="tab-panel">
+    <div class="card">
+      <div class="card-title">✋ محرك قراءة الكف بالكاميرا وكاشف الخطوط الحقيقي (Live CV Engine)</div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">اختر الكف، افتح الكاميرا، واضبط يدك داخل <strong>إطار الكف المفرّغ</strong> في إضاءة جيدة ليقوم المحرك باستخراج الخطوط الحقيقية (القلب، الرأس، الحياة) وتحليلها بدقة:</p>
+
+      <div class="hand-toggle">
+        <button id="btn_hand_right" class="active" onclick="setPalmHand('right')">✋ الكف اليمنى (الواقع والمستقبل)</button>
+        <button id="btn_hand_left" onclick="setPalmHand('left')">🤚 الكف اليسرى (الفطري والباطني)</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:8px;">
+        <button class="btn btn-cyan" id="btn_open_cam" style="margin-top:0;" onclick="startPalmCamera()">📷 فتح الكاميرا وضبط الكف</button>
+        <div>
+          <input type="file" id="palm_upload_input" accept="image/*" style="display:none;" onchange="processUploadedPalm(event)">
+          <button class="btn btn-outline" style="margin-top:0;" onclick="document.getElementById('palm_upload_input').click()">🖼️ أو رفع صورة من الجهاز</button>
+        </div>
+      </div>
+
+      <div id="cam_controls" class="grid-2" style="display:none; margin-bottom:8px;">
+        <button class="btn btn-emerald" style="margin-top:0;" onclick="captureAndAnalyzePalm()">📸 التقاط وتحليل الكف الآن</button>
+        <button class="btn btn-rose" style="margin-top:0;" onclick="stopPalmCamera()">✖ إغلاق الكاميرا</button>
+      </div>
+
+      <div class="palm-canvas-wrap" id="palm-preview-box">
+        <div class="palm-guide-badge" id="palm_guide_text">ضع الكف اليمنى داخل الإطار المفرّغ</div>
+        <span id="palm_placeholder" style="color:var(--muted); font-size:0.84rem; padding:20px; text-align:center;">اضغط «فتح الكاميرا» لظهور إطار الكف المفرّغ، أو ارفع صورة واضحة لباطن الكف</span>
+        <video id="palmVideo" autoplay playsinline muted style="display:none;"></video>
+        <canvas id="palmCanvas" style="display:none;"></canvas>
+
+        <!-- Hollow Palm Stencil Overlay (Right hand default; mirrored for Left hand) -->
+        <div class="palm-stencil-overlay" id="palmStencil">
+          <svg viewBox="0 0 300 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Outer Hollow Hand Contour (Thumb on Right for Right Palm facing camera) -->
+            <path d="M98 385 L94 315 C78 290 66 250 66 205 L66 135 C66 122 86 122 86 135 L86 188
+                     L93 188 L93 88 C93 74 115 74 115 88 L115 178
+                     L123 178 L123 64 C123 50 147 50 147 64 L147 175
+                     L156 175 L156 80 C156 66 179 66 179 80 L179 195
+                     L190 198 C206 180 226 164 244 166 C258 168 259 188 246 202
+                     C232 218 220 245 215 278 C210 310 202 330 196 385 Z"
+                  stroke="#f5b942" stroke-width="2.6" stroke-dasharray="7 5" fill="rgba(245,185,66,0.04)"/>
+            <!-- Anatomical Reference Guide Lines inside Palm -->
+            <!-- Heart Line Guide (Upper) -->
+            <path d="M74 222 Q125 214 176 228" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.85"/>
+            <text x="82" y="213" fill="#38bdf8" font-size="10" font-weight="bold">القلب</text>
+            <!-- Head Line Guide (Middle) -->
+            <path d="M182 246 Q132 248 80 264" stroke="#f5b942" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.85"/>
+            <text x="82" y="258" fill="#f5b942" font-size="10" font-weight="bold">الرأس</text>
+            <!-- Life Line Guide (Around Thumb Mount) -->
+            <path d="M180 246 Q142 276 146 336" stroke="#f43f5e" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.85"/>
+            <text x="152" y="330" fill="#f43f5e" font-size="10" font-weight="bold">الحياة</text>
+          </svg>
+        </div>
+      </div>
+
+      <div id="palm-report-output"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 5: COSMIC COMPASS & MUHURTA ==================== -->
+  <div id="tab-compass" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>🧭 البوصلة الفلكية والساعات الكوكبية الذهبية (Hora • Rahu Kaal • Abhijit)</span>
+        <button class="btn btn-sm btn-outline" onclick="renderCompass()">تحديث الآن</button>
+      </div>
+      <div id="compass-output"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB: MAGIC CRYSTAL (LA MER 24H OBSERVATORY) ==================== -->
+  <div id="tab-crystal" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>🔮 البلورة السحرية — مرصد محل لامير (La Mer) اللحظي 24 ساعة</span>
+        <span id="crystal_mode_badge" class="tag tag-pos">● مراقبة مباشرة LIVE</span>
+      </div>
+
+      <div class="crystal-stage" id="crystal_stage">
+        <div class="crystal-live-bar">
+          <div style="font-size:0.84rem; font-weight:700; color:var(--cyan);">
+            <span class="live-dot" id="crystal_live_dot"></span>
+            <span id="crystal_clock">--:--:--</span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--muted);" id="crystal_astro_tick">الطالع اللحظي: -- • الساعة الكوكبية: --</div>
+        </div>
+
+        <div class="orb-container">
+          <div class="orb-ring"></div>
+          <div class="orb-ring-2"></div>
+          <div class="crystal-orb" id="crystal_orb">
+            <div class="crystal-core" id="crystal_core"></div>
+            <div class="crystal-orb-text">
+              <div class="crystal-score" id="crystal_score">--%</div>
+              <div class="crystal-tier-name" id="crystal_tier_name">جاري الرصد...</div>
+            </div>
+          </div>
+        </div>
+        <div class="crystal-base" id="crystal_base"></div>
+
+        <div id="crystal_headline" style="text-align:center; font-size:0.96rem; font-weight:800; color:var(--gold); margin-top:8px;">-</div>
+        <div id="crystal_action" style="text-align:center; font-size:0.84rem; color:var(--text); margin-top:4px; max-width:560px; line-height:1.55;">-</div>
+
+        <!-- 60-Minute Future Forecast Strip -->
+        <div class="crystal-future-box" id="crystal_future_box">
+          <div class="future-alert-banner" id="crystal_next_change">⏳ جاري استشراف الساعة القادمة (60 دقيقة)...</div>
+          <div class="future-timeline-wrap">
+            <div class="future-timeline-bar" id="crystal_future_bar"></div>
+            <div class="future-ticks" id="crystal_future_ticks"></div>
+          </div>
+          <div class="future-subnote" id="crystal_future_subnote">اضغط على أي نقطة في الشريط لمعاينة البلورة في تلك الدقيقة</div>
+        </div>
+
+        <div class="crystal-legend">
+          <span class="legend-chip"><span class="legend-dot" style="background:#ffd700; box-shadow:0 0 8px #ffd700;"></span>ذهبي ساطع: ملك الأحداث (85+)</span>
+          <span class="legend-chip"><span class="legend-dot" style="background:#a855f7; box-shadow:0 0 8px #a855f7;"></span>بنفسجي: رائع جداً (70-84)</span>
+          <span class="legend-chip"><span class="legend-dot" style="background:#10b981; box-shadow:0 0 8px #10b981;"></span>أخضر: طبيعي (50-69)</span>
+          <span class="legend-chip"><span class="legend-dot" style="background:#f97316; box-shadow:0 0 8px #f97316;"></span>برتقالي: احذر (35-49)</span>
+          <span class="legend-chip"><span class="legend-dot" style="background:#ef4444; box-shadow:0 0 8px #ef4444;"></span>أحمر: خطر/إقفال (&lt;35)</span>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:10px;">
+        <button class="btn btn-emerald" style="margin-top:0;" onclick="setCrystalLiveMode()">🟢 عودة للبث المباشر (LIVE)</button>
+        <button class="btn btn-rose" style="margin-top:0;" onclick="exportPDFReport('crystal')">📄 تصدير PDF للبلورة والـ 24 ساعة</button>
+        <button class="btn btn-cyan" style="margin-top:0;" onclick="quickCopyFromTab('crystal')">📋 نسخ تقرير البلورة</button>
+      </div>
+
+      <div class="report-block" style="margin-bottom:10px;">
+        <h4>🎛️ محاكي الزمن اللحظي (معاينة أي دقيقة في اليوم)</h4>
+        <div class="grid-2" style="align-items:center;">
+          <div>
+            <label>التاريخ</label>
+            <input type="date" id="crystal_date" onchange="onCrystalDateChange()">
+          </div>
+          <div>
+            <label>الوقت المحدد: <strong id="crystal_slider_lbl" style="color:var(--gold);">الآن (مباشر)</strong></label>
+            <input type="range" id="crystal_minute_slider" min="0" max="1439" value="720" oninput="onCrystalSliderInput(this.value)">
+          </div>
+        </div>
+      </div>
+
+      <div id="crystal_breakdown_box"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>📡 رادار الـ 24 ساعة لمحل لامير (اضغط على أي ساعة لمعاينة البلورة)</span>
+        <span style="font-size:0.75rem; color:var(--muted);" id="crystal_best_window">أفضل نافذة بيع اليوم: --</span>
+      </div>
+      <div class="radar-24h" id="crystal_radar_24h"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB: FAMILY 4-QUADRANT CRYSTAL ==================== -->
+  <div id="tab-family-crystal" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>💠 البلورة العائلية اللحظية (مينا • ساندرا • هيفن • هيلين)</span>
+        <span id="fc_mode_badge" class="tag tag-pos">● مراقبة عائلية LIVE</span>
+      </div>
+
+      <div class="fam-crystal-stage">
+        <div class="crystal-live-bar">
+          <div style="font-size:0.84rem; font-weight:700; color:var(--cyan);">
+            <span class="live-dot" id="fc_live_dot"></span>
+            <span id="fc_clock">--:--:--</span>
+          </div>
+          <div style="font-size:0.76rem; color:var(--muted);" id="fc_astro_info">مرصد الانسجام العائلي اللحظي</div>
+        </div>
+
+        <div class="fam-orb-wrap">
+          <div class="fam-orb-ring"></div>
+          <svg class="fam-orb-svg" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="glassShine" cx="32%" cy="26%" r="68%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+                <stop offset="48%" stop-color="#ffffff" stop-opacity="0.04"/>
+                <stop offset="100%" stop-color="#000000" stop-opacity="0.35"/>
+              </radialGradient>
+              <clipPath id="orbClip">
+                <circle cx="140" cy="140" r="130"/>
+              </clipPath>
+            </defs>
+
+            <g clip-path="url(#orbClip)">
+              <!-- Q0: Top-Right (Mina) -->
+              <path id="fc_path_0" class="fam-quad" d="M140,140 L140,10 A130,130 0 0,1 270,140 Z" fill="#10b981" fill-opacity="0.72" onclick="focusFamilyQuad(0)"/>
+              <!-- Q1: Top-Left (Sandra) -->
+              <path id="fc_path_1" class="fam-quad" d="M140,140 L10,140 A130,130 0 0,1 140,10 Z" fill="#10b981" fill-opacity="0.72" onclick="focusFamilyQuad(1)"/>
+              <!-- Q2: Bottom-Right (Heaven) -->
+              <path id="fc_path_2" class="fam-quad" d="M140,140 L270,140 A130,130 0 0,1 140,270 Z" fill="#10b981" fill-opacity="0.72" onclick="focusFamilyQuad(2)"/>
+              <!-- Q3: Bottom-Left (Helen) -->
+              <path id="fc_path_3" class="fam-quad" d="M140,140 L140,270 A130,130 0 0,1 10,140 Z" fill="#10b981" fill-opacity="0.72" onclick="focusFamilyQuad(3)"/>
+
+              <!-- Cross Dividers -->
+              <line x1="140" y1="8" x2="140" y2="272" stroke="#070913" stroke-width="4"/>
+              <line x1="8" y1="140" x2="272" y2="140" stroke="#070913" stroke-width="4"/>
+              <!-- Glass Reflection Overlay -->
+              <circle cx="140" cy="140" r="130" fill="url(#glassShine)" pointer-events="none"/>
+            </g>
+
+            <!-- Outer Crystal Rim -->
+            <circle cx="140" cy="140" r="130" fill="none" stroke="#f5b942" stroke-width="2.5" pointer-events="none"/>
+
+            <!-- Labels inside the 4 Quadrants -->
+            <g pointer-events="none" text-anchor="middle" style="text-shadow:0 2px 6px #000;">
+              <text x="196" y="84" fill="#ffffff" font-size="14" font-weight="900">مينا</text>
+              <text id="fc_pct_0" x="196" y="104" fill="#ffffff" font-size="13" font-weight="800">--%</text>
+
+              <text x="84" y="84" fill="#ffffff" font-size="14" font-weight="900">ساندرا</text>
+              <text id="fc_pct_1" x="84" y="104" fill="#ffffff" font-size="13" font-weight="800">--%</text>
+
+              <text x="196" y="192" fill="#ffffff" font-size="14" font-weight="900">هيفن</text>
+              <text id="fc_pct_2" x="196" y="212" fill="#ffffff" font-size="13" font-weight="800">--%</text>
+
+              <text x="84" y="192" fill="#ffffff" font-size="14" font-weight="900">هيلين</text>
+              <text id="fc_pct_3" x="84" y="212" fill="#ffffff" font-size="13" font-weight="800">--%</text>
+            </g>
+          </svg>
+
+          <!-- Center Harmony Hub -->
+          <div class="fam-center-hub" id="fc_center_hub">
+            <div class="fam-hub-pct" id="fc_harmony_pct">--%</div>
+            <div class="fam-hub-lbl">انسجام البيت</div>
+          </div>
+        </div>
+
+        <div class="fam-summary-banner" id="fc_summary_banner">جاري رصد طاقة الأسرة الآن...</div>
+
+        <div class="crystal-legend" style="margin-top:10px;">
+          <span class="legend-chip"><span class="legend-dot" style="background:#ffd700; box-shadow:0 0 8px #ffd700;"></span>ذهبي: ملك الأحداث (85+)</span>
+          <span class="legend-chip"><span class="legend-dot" style="background:#a855f7; box-shadow:0 0 8px #a855f7;"></span>بنفسجي: نطلب طاقته (70-84)</span>
+          <span class="legend-chip"><span class="legend-dot" style="background:#10b981; box-shadow:0 0 8px #10b981;"></span>أخضر: طبيعي (50-69)</span>
+          <span class="legend-chip"><span class="legend-dot" style="background:#f97316; box-shadow:0 0 8px #f97316;"></span>برتقالي: نخلينا حساسين (35-49)</span>
+          <span class="legend-chip"><span class="legend-dot" style="background:#ef4444; box-shadow:0 0 8px #ef4444;"></span>أحمر: مضغوط/نخفف عنه (&lt;35)</span>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:10px;">
+        <button class="btn btn-emerald" style="margin-top:0;" onclick="setFamilyCrystalLive()">🟢 عودة للبث المباشر (LIVE)</button>
+        <button class="btn btn-rose" style="margin-top:0;" onclick="exportPDFReport('family_crystal')">📄 تصدير PDF للبلورة العائلية</button>
+        <button class="btn btn-cyan" style="margin-top:0;" onclick="quickCopyFromTab('family_crystal')">📋 نسخ حالة الأسرة الآن</button>
+      </div>
+
+      <div class="report-block" style="margin-bottom:10px;">
+        <h4>🎛️ محاكي وقت البلورة العائلية (اختبر حالة البيت في أي ساعة)</h4>
+        <div class="grid-2" style="align-items:center;">
+          <div>
+            <label>التاريخ</label>
+            <input type="date" id="fc_date" onchange="onFamilyCrystalDateChange()">
+          </div>
+          <div>
+            <label>الوقت: <strong id="fc_slider_lbl" style="color:var(--gold);">الآن (مباشر)</strong></label>
+            <input type="range" id="fc_minute_slider" min="0" max="1439" value="720" oninput="onFamilyCrystalSlider(this.value)">
+          </div>
+        </div>
+      </div>
+
+      <div class="fam-quad-cards" id="fc_cards_grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 6: SMART EXPORT CENTER (PDF + TEXT) ==================== -->
+  <div id="tab-export" class="tab-panel">
+    <div class="card">
+      <div class="card-title">📤 مركز التصدير الذكي (ملف PDF مباشر أو نص منظم لـ Gemini)</div>
+      <p style="font-size:0.83rem; color:var(--muted); margin-top:0;">يتم تضمين عبارة التلخيص باللهجة المصرية تلقائياً في نهاية كل ملف PDF وكل نص مُصدَّر:</p>
+
+      <div class="card-title" style="font-size:0.88rem; margin-top:10px; color:var(--rose);">📄 تصدير مباشر كملف PDF جاهز للإرسال للذكاء الاصطناعي:</div>
+      <div class="grid-2">
+        <button class="btn btn-rose" style="margin-top:0;" onclick="exportPDFReport('individual')">📄 PDF: الفرد + آلة الزمن</button>
+        <button class="btn btn-rose" style="margin-top:0;" onclick="exportPDFReport('synastry')">📄 PDF: الشريكين والعلاقة</button>
+        <button class="btn btn-rose" style="margin-top:0;" onclick="exportPDFReport('family')">📄 PDF: مصفوفة الأسرة</button>
+        <button class="btn" style="margin-top:0;" onclick="exportPDFReport('full')">📄 PDF: التقرير الشامل الكامل</button>
+      </div>
+
+      <div class="card-title" style="font-size:0.88rem; margin-top:16px; color:var(--cyan);">📋 أو تجهيز نص منظم للنسخ / التحميل كـ TXT:</div>
+      <div class="grid-2">
+        <button class="btn btn-outline" style="margin-top:0;" onclick="buildSmartPacket('individual')">👤 تجهيز نص الفرد</button>
+        <button class="btn btn-outline" style="margin-top:0;" onclick="buildSmartPacket('synastry')">💞 تجهيز نص الشريكين</button>
+        <button class="btn btn-outline" style="margin-top:0;" onclick="buildSmartPacket('family')">👨‍👩‍👧‍👦 تجهيز نص الأسرة</button>
+        <button class="btn btn-outline" style="margin-top:0;" onclick="buildSmartPacket('full')">🌌 تجهيز النص الشامل</button>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-sm btn-emerald" style="flex:1; min-width:150px;" onclick="copyMatrixText()">📋 نسخ النص الآن</button>
+        <button class="btn btn-sm btn-cyan" style="flex:1; min-width:150px;" onclick="downloadTxtReport()">💾 تحميل كملف TXT</button>
+      </div>
+      <textarea id="export_textarea" rows="14" style="margin-top:12px; font-family:monospace; font-size:0.8rem; direction:rtl; text-align:right; line-height:1.55;" placeholder="اضغط على أي زر بالأعلى لتجهيز حزمة البيانات أو تصديرها كملف PDF..."></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== FIXED AI FOOTER INSTRUCTION ====================
+const AI_EGYPTIAN_FOOTER = "يرجى التلخيص باللهجة المصرية العامة من الذكاء الاصطناعي";
+
+// ==================== UTILITIES ====================
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = isError ? 'show error' : 'show';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.className = ''; }, 3200);
+}
+
+function parseDateInput(str) {
+  if (!str) return new Date();
+  const [y, m, d] = str.split('-').map(Number);
+  return new Date(y, m - 1, d, 12, 0, 0);
+}
+
+function formatTimeHM(dateObj) {
+  return dateObj.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true });
+}
+
+// Reliable copy helper that works even when tabs are hidden or on file://
+async function reliableCopy(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {}
+  }
+  try {
+    const tmp = document.createElement('textarea');
+    tmp.value = text;
+    tmp.setAttribute('readonly', '');
+    tmp.style.position = 'fixed';
+    tmp.style.top = '0';
+    tmp.style.left = '-9999px';
+    tmp.style.opacity = '0';
+    document.body.appendChild(tmp);
+    tmp.focus();
+    tmp.select();
+    tmp.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(tmp);
+    return ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+// ==================== CONSTANTS & VEDIC DATA ====================
+const CITIES = [
+  { name: "الإسكندرية، مصر", lat: 31.2001, lon: 29.9187, tz: 2 },
+  { name: "القاهرة، مصر", lat: 30.0444, lon: 31.2357, tz: 2 },
+  { name: "الجيزة، مصر", lat: 30.0131, lon: 31.2089, tz: 2 },
+  { name: "المنصورة، مصر", lat: 31.0409, lon: 31.3785, tz: 2 },
+  { name: "أسوان، مصر", lat: 24.0889, lon: 32.8998, tz: 2 },
+  { name: "الرياض، السعودية", lat: 24.7136, lon: 46.6753, tz: 3 },
+  { name: "جدة، السعودية", lat: 21.4858, lon: 39.1925, tz: 3 },
+  { name: "مكة المكرمة، السعودية", lat: 21.3891, lon: 39.8579, tz: 3 },
+  { name: "دبي، الإمارات", lat: 25.2048, lon: 55.2708, tz: 4 },
+  { name: "أبوظبي، الإمارات", lat: 24.4539, lon: 54.3773, tz: 4 },
+  { name: "الكويت، الكويت", lat: 29.3759, lon: 47.9774, tz: 3 },
+  { name: "الدوحة، قطر", lat: 25.2854, lon: 51.5310, tz: 3 },
+  { name: "عمّان، الأردن", lat: 31.9454, lon: 35.9284, tz: 3 },
+  { name: "بيروت، لبنان", lat: 33.8938, lon: 35.5018, tz: 2 },
+  { name: "بغداد، العراق", lat: 33.3152, lon: 44.3661, tz: 3 },
+  { name: "الدار البيضاء، المغرب", lat: 33.5731, lon: -7.5898, tz: 1 },
+  { name: "الجزائر، الجزائر", lat: 36.7538, lon: 3.0588, tz: 1 },
+  { name: "تونس، تونس", lat: 36.8065, lon: 10.1815, tz: 1 },
+  { name: "إسطنبول، تركيا", lat: 41.0082, lon: 28.9784, tz: 3 },
+  { name: "لندن، بريطانيا", lat: 51.5074, lon: -0.1278, tz: 0 }
+];
+
+const SIGNS = [
+  { ar: "الحمل", sa: "Mesha", lord: "المريخ", el: "ناري", qual: "منقلب", varna: 3, vashya: "chatushpada" },
+  { ar: "الثور", sa: "Vrishabha", lord: "الزهرة", el: "ترابي", qual: "ثابت", varna: 2, vashya: "chatushpada" },
+  { ar: "الجوزاء", sa: "Mithuna", lord: "عطارد", el: "هوائي", qual: "مجسد", varna: 1, vashya: "manava" },
+  { ar: "السرطان", sa: "Karka", lord: "القمر", el: "مائي", qual: "منقلب", varna: 4, vashya: "jalachara" },
+  { ar: "الأسد", sa: "Simha", lord: "الشمس", el: "ناري", qual: "ثابت", varna: 3, vashya: "vanachara" },
+  { ar: "العذراء", sa: "Kanya", lord: "عطارد", el: "ترابي", qual: "مجسد", varna: 2, vashya: "manava" },
+  { ar: "الميزان", sa: "Tula", lord: "الزهرة", el: "هوائي", qual: "منقلب", varna: 1, vashya: "manava" },
+  { ar: "العقرب", sa: "Vrishchika", lord: "المريخ", el: "مائي", qual: "ثابت", varna: 4, vashya: "keeta" },
+  { ar: "القوس", sa: "Dhanu", lord: "المشتري", el: "ناري", qual: "مجسد", varna: 3, vashya: "manava" },
+  { ar: "الجدي", sa: "Makara", lord: "زحل", el: "ترابي", qual: "منقلب", varna: 2, vashya: "jalachara" },
+  { ar: "الدلو", sa: "Kumbha", lord: "زحل", el: "هوائي", qual: "ثابت", varna: 1, vashya: "manava" },
+  { ar: "الحوت", sa: "Meena", lord: "المشتري", el: "مائي", qual: "مجسد", varna: 4, vashya: "jalachara" }
+];
+
+const NAKSHATRAS = [
+  { name: "أشويني (Ashwini)", lord: "كيتو", gana: "D", ganaAr: "ديفا (ملكي)", nadi: "A", nadiAr: "آدي (رياح)", yoniId: 0, yoni: "حصان" },
+  { name: "بهاراني (Bharani)", lord: "الزهرة", gana: "M", ganaAr: "مانوشيا (بشري)", nadi: "M", nadiAr: "مادهيا (صفراء)", yoniId: 1, yoni: "فيل" },
+  { name: "كريتيكا (Krittika)", lord: "الشمس", gana: "R", ganaAr: "راكشاسا (جبار)", nadi: "N", nadiAr: "أنتيا (بلغم)", yoniId: 2, yoni: "خروف" },
+  { name: "روهيني (Rohini)", lord: "القمر", gana: "M", ganaAr: "مانوشيا (بشري)", nadi: "N", nadiAr: "أنتيا (بلغم)", yoniId: 3, yoni: "ثعبان" },
+  { name: "مريغاشيرا (Mrigashira)", lord: "المريخ", gana: "D", ganaAr: "ديفا (ملكي)", nadi: "M", nadiAr: "مادهيا (صفراء)", yoniId: 3, yoni: "ثعبان" },
+  { name: "أردرا (Ardra)", lord: "راهو", gana: "M", ganaAr: "مانوشيا (بشري)", nadi: "A", nadiAr: "آدي (رياح)", yoniId: 4, yoni: "كلب" },
+  { name: "بونارفاسو (Punarvasu)", lord: "المشتري", gana: "D", ganaAr: "ديفا (ملكي)", nadi: "A", nadiAr: "آدي (رياح)", yoniId: 5, yoni: "قط" },
+  { name: "بوشيا (Pushya)", lord: "زحل", gana: "D", ganaAr: "ديفا (ملكي)", nadi: "M", nadiAr: "مادهيا (صفراء)", yoniId: 2, yoni: "خروف" },
+  { name: "أشليشا (Ashlesha)", lord: "عطارد", gana: "R", ganaAr: "راكشاسا (جبار)", nadi: "N", nadiAr: "أنتيا (بلغم)", yoniId: 5, yoni: "قط" },
+  { name: "ماغا (Magha)", lord: "كيتو", gana: "R", ganaAr: "راكشاسا (جبار)", nadi: "N", nadiAr: "أنتيا (بلغم)", yoniId: 6, yoni: "فأر" },
+  { name: "بورفا فالجوني (P.Phalguni)", lord: "الزهرة", gana: "M", ganaAr: "مانوشيا (بشري)", nadi: "M", nadiAr: "مادهيا (صفراء)", yoniId: 6, yoni: "فأر" },
+  { name: "أوتارا فالجوني (U.Phalguni)", lord: "الشمس", gana: "M", ganaAr: "مانوشيا (بشري)", nadi: "A", nadiAr: "آدي (رياح)", yoniId: 7, yoni: "بقرة" },
+  { name: "هاستا (Hasta)", lord: "القمر", gana: "D", ganaAr: "ديفا (ملكي)", nadi: "A", nadiAr: "آدي (رياح)", yoniId: 8, yoni: "جاموس" },
+  { name: "تشيترا (Chitra)", lord: "المريخ", gana: "R", ganaAr: "راكشاسا (جبار)", nadi: "M", nadiAr: "مادهيا (صفراء)", yoniId: 9, yoni: "نمر" },
+  { name: "سواتي (Swati)", lord: "راهو", gana: "D", ganaAr: "ديفا (ملكي)", nadi: "N", nadiAr: "أنتيا (بلغم)", yoniId: 8, yoni: "جاموس" },
+  { name: "فيشاخا (Vishakha)", lord: "المشتري", gana: "R", ganaAr: "راكشاسا (جبار)", nadi: "N", nadiAr: "أنتيا (بلغم)", yoniId: 9, yoni: "نمر" },
+  { name: "أنورادا (Anuradha)", lord: "زحل", gana: "D", ganaAr: "ديفا (ملكي)", nadi: "M", nadiAr: "مادهيا (صفراء)", yoniId: 10, yoni: "غزال" },
+  { name: "جييشتا (Jyeshtha)", lord: "عطارد", gana: "R", ganaAr: "راكشاسا (جبار)", nadi: "A", nadiAr: "آدي (رياح)", yoniId: 10, yoni: "غزال" },
+  { name: "مولا (Mula)", lord: "كيتو", gana: "R", ganaAr: "راكشاسا (جبار)", nadi: "A", nadiAr: "آدي (رياح)", yoniId: 4, yoni: "كلب" },
+  { name: "بورفا أشادا (P.Ashadha)", lord: "الزهرة", gana: "M", ganaAr: "مانوشيا (بشري)", nadi: "M", nadiAr: "مادهيا (صفراء)", yoniId: 11, yoni: "قرد" },
+  { name: "أوتارا أشادا (U.Ashadha)", lord: "الشمس", gana: "M", ganaAr: "مانوشيا (بشري)", nadi: "N", nadiAr: "أنتيا (بلغم)", yoniId: 12, yoni: "نمس" },
+  { name: "شرافانا (Shravana)", lord: "القمر", gana: "D", ganaAr: "ديفا (ملكي)", nadi: "N", nadiAr: "أنتيا (بلغم)", yoniId: 11, yoni: "قرد" },
+  { name: "دانيشتا (Dhanishta)", lord: "المريخ", gana: "R", ganaAr: "راكشاسا (جبار)", nadi: "M", nadiAr: "مادهيا (صفراء)", yoniId: 13, yoni: "أسد" },
+  { name: "شاتابيشا (Shatabhisha)", lord: "راهو", gana: "R", ganaAr: "راكشاسا (جبار)", nadi: "A", nadiAr: "آدي (رياح)", yoniId: 0, yoni: "حصان" },
+  { name: "بورفا بهادرا (P.Bhadra)", lord: "المشتري", gana: "M", ganaAr: "مانوشيا (بشري)", nadi: "A", nadiAr: "آدي (رياح)", yoniId: 13, yoni: "أسد" },
+  { name: "أوتارا بهادرا (U.Bhadra)", lord: "زحل", gana: "M", ganaAr: "مانوشيا (بشري)", nadi: "M", nadiAr: "مادهيا (صفراء)", yoniId: 7, yoni: "بقرة" },
+  { name: "ريفاتي (Revati)", lord: "عطارد", gana: "D", ganaAr: "ديفا (ملكي)", nadi: "N", nadiAr: "أنتيا (بلغم)", yoniId: 1, yoni: "فيل" }
+];
+
+const PLANET_REL = {
+  "الشمس":   { "الشمس":1, "القمر":1, "المريخ":1, "عطارد":0, "المشتري":1, "الزهرة":-1, "زحل":-1 },
+  "القمر":   { "الشمس":1, "القمر":1, "المريخ":0, "عطارد":1, "المشتري":0, "الزهرة":0,  "زحل":0 },
+  "المريخ":  { "الشمس":1, "القمر":1, "المريخ":1, "عطارد":-1,"المشتري":1, "الزهرة":0,  "زحل":0 },
+  "عطارد":   { "الشمس":1, "القمر":-1,"المريخ":0, "عطارد":1, "المشتري":0, "الزهرة":1,  "زحل":0 },
+  "المشتري": { "الشمس":1, "القمر":1, "المريخ":1, "عطارد":-1,"المشتري":1, "الزهرة":-1, "زحل":0 },
+  "الزهرة":  { "الشمس":-1,"القمر":-1,"المريخ":0, "عطارد":1, "المشتري":0, "الزهرة":1,  "زحل":1 },
+  "زحل":     { "الشمس":-1,"القمر":-1,"المريخ":-1,"عطارد":1, "المشتري":0, "الزهرة":1,  "زحل":1 }
+};
+
+const YONI_ENEMIES = [[0,8],[1,13],[2,11],[3,12],[4,10],[5,6],[7,9]];
+const TARA_NAMES = ["جانما (ولادة)", "سامبات (ثروة)", "فيبات (عائق)", "كشيما (رخاء)", "براتياك (تحدي)", "سادهانا (إنجاز)", "نايدهانا (خطر)", "ميترا (صديق)", "آتي ميترا (صديق حميم)"];
+
+const DASHA_SEQ = [
+  { lord: "كيتو", years: 7 }, { lord: "الزهرة", years: 20 }, { lord: "الشمس", years: 6 },
+  { lord: "القمر", years: 10 }, { lord: "المريخ", years: 7 }, { lord: "راهو", years: 18 },
+  { lord: "المشتري", years: 16 }, { lord: "زحل", years: 19 }, { lord: "عطارد", years: 17 }
+];
+
+const EXALTATION = { "الشمس": 0, "القمر": 1, "المريخ": 9, "عطارد": 5, "المشتري": 3, "الزهرة": 11, "زحل": 6, "راهو": 1, "كيتو": 7 };
+const DEBILITATION = { "الشمس": 6, "القمر": 7, "المريخ": 3, "عطارد": 11, "المشتري": 9, "الزهرة": 5, "زحل": 0, "راهو": 7, "كيتو": 1 };
+const OWN_SIGNS = { "الشمس": [4], "القمر": [3], "المريخ": [0, 7], "عطارد": [2, 5], "المشتري": [8, 11], "الزهرة": [1, 6], "زحل": [9, 10], "راهو": [10], "كيتو": [7] };
+const COMBUST_ORBS = { "المريخ": 17, "عطارد": 14, "المشتري": 11, "الزهرة": 10, "زحل": 15 };
+
+const HOUSE_THEMES = {
+  1: "الذات والصحة والبدايات الجديدة", 2: "المال والمدخرات والأسرة", 3: "المبادرات والتواصل والمهارات",
+  4: "الاستقرار المنزلي والعقارات", 5: "الإبداع والأبناء والاستثمار", 6: "العمل اليومي والمنافسة والصحة",
+  7: "الشراكات المهنية والعاطفية", 8: "التحولات الجذرية والمال المشترك", 9: "السفر والحظ والتوسع المعرفي",
+  10: "المكانة المهنية والسلطة والقرارات", 11: "الأرباح وتحقيق الأهداف والدعم", 12: "المصاريف والعزلة والتخطيط الخلفي"
+};
+
+const ROLE_LABELS = {
+  self: "رب الأسرة", spouse: "زوج / زوجة", daughter: "ابنة", son: "ابن",
+  father: "أب", mother: "أم", sibling: "أخ / أخت", partner: "شريك عمل / صديق"
+};
+
+const HORA_ORDER = ["الشمس", "الزهرة", "عطارد", "القمر", "زحل", "المشتري", "المريخ"];
+const HORA_NOTES = {
+  "الشمس": "ممتاز للسلطة، الاجتماعات الرسمية، والقيادة.",
+  "الزهرة": "مثالي للعلاقات، الفن، الجمال، والتجارة الفاخرة.",
+  "عطارد": "ممتاز للعقود، البرمجة، الحسابات، والتفاوض.",
+  "القمر": "جيد للشؤون الأسرية، السفر القصير، والحدس.",
+  "زحل": "مناسب للتنظيم الصارم والأعمال الثقيلة (تجنب البدايات السريعة).",
+  "المشتري": "أفضل ساعة ذهبية للقرارات المالية، التعليم، والتوسع.",
+  "المريخ": "طاقة عالية للتنفيذ والرياضة (تجنب الجدال الحاد)."
+};
+
+// ==================== ASTRONOMICAL ENGINE ====================
+function norm360(d) { return ((d % 360) + 360) % 360; }
+function angDist(a, b) { let d = Math.abs(norm360(a) - norm360(b)); return d > 180 ? 360 - d : d; }
+function toRad(d) { return d * Math.PI / 180; }
+function toDeg(r) { return r * 180 / Math.PI; }
+
+function getJulianDay(y, m, d, hour, min, tz) {
+  let ut = hour + min / 60.0 - tz;
+  if (m <= 2) { y -= 1; m += 12; }
+  let A = Math.floor(y / 100);
+  let B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + ut / 24.0 + B - 1524.5;
+}
+
+function getLahiriAyanamsha(jd) {
+  let t = (jd - 2451545.0) / 36525.0;
+  return 23.853056 + 1.396971 * t + 0.000308 * t * t;
+}
+
+function computeSiderealChart(name, role, y, m, d, hour, min, cityIdx, targetDateObj = new Date()) {
+  const city = CITIES[cityIdx] || CITIES[0];
+  const jd = getJulianDay(y, m, d, hour, min, city.tz);
+  const ayan = getLahiriAyanamsha(jd);
+  const T = (jd - 2451545.0) / 36525.0;
+  const dDays = jd - 2451545.0;
+
+  let sunL, moonL, mercL, venusL, marsL, jupL, satL;
+  let retroMap = { Mars: false, Mercury: false, Jupiter: false, Venus: false, Saturn: false };
+  const rahuTrop = norm360(125.04452 - 1934.136261 * T + 0.0020708 * T * T);
+
+  if (typeof Astronomy !== 'undefined') {
+    const astroDate = new Date(Date.UTC(y, m - 1, d, hour - city.tz, min, 0));
+    const getEclLon = (body) => norm360(Astronomy.Ecliptic(Astronomy.GeoVector(body, astroDate, true)).elon);
+    const getRetro = (body) => {
+      const d1 = new Date(astroDate.getTime() - 3600000);
+      const d2 = new Date(astroDate.getTime() + 3600000);
+      const l1 = norm360(Astronomy.Ecliptic(Astronomy.GeoVector(body, d1, true)).elon);
+      const l2 = norm360(Astronomy.Ecliptic(Astronomy.GeoVector(body, d2, true)).elon);
+      let diff = l2 - l1;
+      if (diff < -180) diff += 360;
+      if (diff > 180) diff -= 360;
+      return diff < 0;
+    };
+    sunL = getEclLon(Astronomy.Body.Sun);
+    moonL = getEclLon(Astronomy.Body.Moon);
+    mercL = getEclLon(Astronomy.Body.Mercury);
+    venusL = getEclLon(Astronomy.Body.Venus);
+    marsL = getEclLon(Astronomy.Body.Mars);
+    jupL = getEclLon(Astronomy.Body.Jupiter);
+    satL = getEclLon(Astronomy.Body.Saturn);
+    retroMap.Mars = getRetro(Astronomy.Body.Mars);
+    retroMap.Mercury = getRetro(Astronomy.Body.Mercury);
+    retroMap.Jupiter = getRetro(Astronomy.Body.Jupiter);
+    retroMap.Venus = getRetro(Astronomy.Body.Venus);
+    retroMap.Saturn = getRetro(Astronomy.Body.Saturn);
+  } else {
+    const sunM = norm360(357.52911 + 35999.05029 * T);
+    sunL = norm360(280.46646 + 36000.76983 * T + 1.9146 * Math.sin(toRad(sunM)) + 0.0200 * Math.sin(toRad(2 * sunM)));
+    const moonL0 = norm360(218.3165 + 481267.8813 * T);
+    const moonM = norm360(134.9634 + 477198.8676 * T);
+    const moonD = norm360(297.8502 + 445267.1115 * T);
+    moonL = norm360(moonL0 + 6.289 * Math.sin(toRad(moonM)) + 1.274 * Math.sin(toRad(2 * moonD - moonM)) + 0.658 * Math.sin(toRad(2 * moonD)) - 0.186 * Math.sin(toRad(sunM)));
+    mercL = norm360(sunL + 22.5 * Math.sin(toRad(norm360(174.7948 + 4.09233445 * dDays))));
+    venusL = norm360(sunL + 45.8 * Math.sin(toRad(norm360(50.4161 + 1.60213034 * dDays))));
+    const marsM = norm360(19.3730 + 0.52402068 * dDays);
+    marsL = norm360(355.433 + 0.524039 * dDays + 10.691 * Math.sin(toRad(marsM)));
+    const jupM = norm360(20.0202 + 0.08308529 * dDays);
+    jupL = norm360(34.351 + 0.083091 * dDays + 5.555 * Math.sin(toRad(jupM)));
+    const satM = norm360(317.0207 + 0.03344414 * dDays);
+    satL = norm360(50.077 + 0.033459 * dDays + 6.406 * Math.sin(toRad(satM)));
+    retroMap.Mars = Math.cos(toRad(marsM)) < -0.65;
+    retroMap.Mercury = Math.cos(toRad(174.79 + 4.092 * dDays)) < -0.55;
+    retroMap.Jupiter = Math.cos(toRad(jupM)) < -0.65;
+    retroMap.Venus = Math.cos(toRad(50.41 + 1.602 * dDays)) < -0.65;
+    retroMap.Saturn = Math.cos(toRad(satM)) < -0.65;
+  }
+
+  const gmst = norm360(280.46061837 + 360.98564736629 * dDays);
+  const lst = norm360(gmst + city.lon);
+  const eps = 23.439291 - 0.0130042 * T;
+  const ascRad = Math.atan2(Math.cos(toRad(lst)), -(Math.sin(toRad(lst)) * Math.cos(toRad(eps)) + Math.tan(toRad(city.lat)) * Math.sin(toRad(eps))));
+  const lagnaSid = norm360(toDeg(ascRad) - ayan);
+
+  const sunSid = norm360(sunL - ayan);
+  const rawPlanets = [
+    { name: "الشمس", code: "Su", lon: sunSid, retro: false },
+    { name: "القمر", code: "Mo", lon: norm360(moonL - ayan), retro: false },
+    { name: "المريخ", code: "Ma", lon: norm360(marsL - ayan), retro: retroMap.Mars },
+    { name: "عطارد", code: "Me", lon: norm360(mercL - ayan), retro: retroMap.Mercury },
+    { name: "المشتري", code: "Ju", lon: norm360(jupL - ayan), retro: retroMap.Jupiter },
+    { name: "الزهرة", code: "Ve", lon: norm360(venusL - ayan), retro: retroMap.Venus },
+    { name: "زحل", code: "Sa", lon: norm360(satL - ayan), retro: retroMap.Saturn },
+    { name: "راهو", code: "Ra", lon: norm360(rahuTrop - ayan), retro: true },
+    { name: "كيتو", code: "Ke", lon: norm360(rahuTrop - ayan + 180), retro: true }
+  ];
+
+  const lagnaSign = Math.floor(lagnaSid / 30);
+  const planets = rawPlanets.map(p => {
+    const signIdx = Math.floor(p.lon / 30);
+    const degInSign = p.lon % 30;
+    const house = ((signIdx - lagnaSign + 12) % 12) + 1;
+    const nakIdx = Math.floor(p.lon / (360 / 27));
+    const pada = Math.floor((p.lon % (360 / 27)) / (360 / 108)) + 1;
+    const d9Sign = getVargaSign(p.lon, 9);
+    const isVargottama = (d9Sign === signIdx);
+    const combustOrb = COMBUST_ORBS[p.name] || 0;
+    const isCombust = combustOrb > 0 && angDist(p.lon, sunSid) <= combustOrb;
+
+    let dignity = "محايد";
+    let strengthScore = 55;
+    if (EXALTATION[p.name] === signIdx) { dignity = "شرف (قوي جداً)"; strengthScore = 95; }
+    else if (DEBILITATION[p.name] === signIdx) { dignity = "هبوط (ضعيف)"; strengthScore = 25; }
+    else if (OWN_SIGNS[p.name]?.includes(signIdx)) { dignity = "بيته الأصلي"; strengthScore = 85; }
+    else {
+      const signLord = SIGNS[signIdx].lord;
+      const rel = PLANET_REL[p.name]?.[signLord];
+      if (rel === 1) { dignity = "برج صديق"; strengthScore = 70; }
+      else if (rel === -1) { dignity = "برج عدو"; strengthScore = 40; }
+    }
+    if (isVargottama) strengthScore = Math.min(100, strengthScore + 12);
+    if (p.retro && p.name !== "راهو" && p.name !== "كيتو") strengthScore = Math.min(100, strengthScore + 8);
+    if (isCombust) strengthScore = Math.max(15, strengthScore - 18);
+
+    return {
+      ...p, signIdx, signName: SIGNS[signIdx].ar, degInSign: degInSign.toFixed(2),
+      house, nakIdx, nakName: NAKSHATRAS[nakIdx].name, pada, dignity,
+      isVargottama, isCombust, strengthScore
+    };
+  });
+
+  const moonObj = planets[1];
+  const nakSpan = 360 / 27;
+  const remFraction = 1 - ((moonObj.lon % nakSpan) / nakSpan);
+  const startLord = NAKSHATRAS[moonObj.nakIdx].lord;
+  const startIdx = DASHA_SEQ.findIndex(x => x.lord === startLord);
+  const birthDate = new Date(y, m - 1, d, hour, min);
+  let cursorDate = new Date(birthDate.getTime());
+  const dashas = [];
+
+  for (let i = 0; i < 9; i++) {
+    const item = DASHA_SEQ[(startIdx + i) % 9];
+    const durYears = i === 0 ? item.years * remFraction : item.years;
+    const endDate = new Date(cursorDate.getTime() + durYears * 365.2425 * 86400000);
+    const antars = [];
+    let subCursor = new Date(cursorDate.getTime());
+    const subStartIdx = DASHA_SEQ.findIndex(x => x.lord === item.lord);
+    for (let j = 0; j < 9; j++) {
+      const subItem = DASHA_SEQ[(subStartIdx + j) % 9];
+      const subYears = (durYears * subItem.years) / 120.0;
+      const subEnd = new Date(subCursor.getTime() + subYears * 365.2425 * 86400000);
+      antars.push({ lord: subItem.lord, start: new Date(subCursor), end: subEnd, years: subYears });
+      subCursor = subEnd;
+    }
+    dashas.push({ lord: item.lord, start: new Date(cursorDate), end: endDate, antars });
+    cursorDate = endDate;
+  }
+
+  let activeMaha = dashas[0], activeAntar = dashas[0].antars[0], activePrat = { lord: dashas[0].lord, end: dashas[0].antars[0].end };
+  for (let dItem of dashas) {
+    if (targetDateObj >= dItem.start && targetDateObj <= dItem.end) {
+      activeMaha = dItem;
+      for (let aItem of dItem.antars) {
+        if (targetDateObj >= aItem.start && targetDateObj <= aItem.end) {
+          activeAntar = aItem;
+          let pCursor = new Date(aItem.start.getTime());
+          const pStartIdx = DASHA_SEQ.findIndex(x => x.lord === aItem.lord);
+          for (let k = 0; k < 9; k++) {
+            const pItem = DASHA_SEQ[(pStartIdx + k) % 9];
+            const pYears = (aItem.years * pItem.years) / 120.0;
+            const pEnd = new Date(pCursor.getTime() + pYears * 365.2425 * 86400000);
+            if (targetDateObj >= pCursor && targetDateObj <= pEnd) {
+              activePrat = { lord: pItem.lord, start: new Date(pCursor), end: pEnd };
+              break;
+            }
+            pCursor = pEnd;
+          }
+          break;
+        }
+      }
+      break;
+    }
+  }
+
+  const vargas = computeAll16Vargas(lagnaSid, planets);
+  const yogas = detectYogasAndDoshas(lagnaSign, planets);
+  const matrix32 = {
+    meta: { name, role, birth: `${y}-${m}-${d} ${hour}:${String(min).padStart(2,'0')}`, city: city.name, ayanamsha: ayan.toFixed(4) },
+    ind01_lagna: { sign: SIGNS[lagnaSign].ar, deg: (lagnaSid % 30).toFixed(2), lord: SIGNS[lagnaSign].lord },
+    ind02_moonRashi: { sign: moonObj.signName, house: moonObj.house, nakshatra: moonObj.nakName, pada: moonObj.pada },
+    ind05_activeDasha: {
+      maha: activeMaha.lord, antar: activeAntar.lord, prat: activePrat.lord,
+      pratEnd: activePrat.end.toISOString().slice(0,10),
+      antarEnd: activeAntar.end.toISOString().slice(0,10),
+      mahaEnd: activeMaha.end.toISOString().slice(0,10)
+    }
+  };
+
+  return { name, role, city, cityIdx, birthDate, birthParts: { y, m, d, hour, min }, lagnaSid, lagnaSign, planets, dashas, activeMaha, activeAntar, activePrat, vargas, yogas, matrix32 };
+}
+
+function getVargaSign(lon, div) {
+  const sign = Math.floor(lon / 30);
+  const deg = lon % 30;
+  const part = Math.floor((deg / 30) * div);
+  const isOdd = (sign % 2 === 0);
+  if (div === 1) return sign;
+  if (div === 2) return isOdd ? (part === 0 ? 4 : 3) : (part === 0 ? 3 : 4);
+  if (div === 3) return (sign + part * 4) % 12;
+  if (div === 4) return (sign + part * 3) % 12;
+  if (div === 7) return ((isOdd ? sign : (sign + 6)) + part) % 12;
+  if (div === 9) return (sign * 9 + part) % 12;
+  if (div === 10) return ((isOdd ? sign : (sign + 8)) + part) % 12;
+  if (div === 12) return (sign + part) % 12;
+  if (div === 16) {
+    const start = (sign % 3 === 0) ? 0 : (sign % 3 === 1 ? 4 : 8);
+    return (start + part) % 12;
+  }
+  if (div === 20) {
+    const start = (sign % 3 === 0) ? 0 : (sign % 3 === 1 ? 8 : 4);
+    return (start + part) % 12;
+  }
+  if (div === 24) return ((isOdd ? 4 : 3) + part) % 12;
+  if (div === 30) {
+    if (isOdd) return deg < 5 ? 0 : deg < 10 ? 10 : deg < 18 ? 8 : deg < 25 ? 2 : 6;
+    return deg < 5 ? 1 : deg < 12 ? 5 : deg < 20 ? 11 : deg < 25 ? 9 : 7;
+  }
+  return (sign * div + part) % 12;
+}
+
+function computeAll16Vargas(lagnaLon, planets) {
+  const divs = [1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60];
+  const res = {};
+  divs.forEach(d => {
+    const lSign = getVargaSign(lagnaLon, d);
+    res["D" + d] = {
+      lagnaSign: lSign,
+      planets: planets.map(p => ({
+        name: p.name, code: p.code, signIdx: getVargaSign(p.lon, d),
+        house: ((getVargaSign(p.lon, d) - lSign + 12) % 12) + 1
+      }))
+    };
+  });
+  return res;
+}
+
+function detectYogasAndDoshas(lagnaSign, planets) {
+  const list = [];
+  const [su, mo, ma, me, ju, ve, sa, ra] = planets;
+
+  if ([1, 4, 7, 10].includes(((ju.signIdx - mo.signIdx + 12) % 12) + 1)) {
+    list.push({ type: "pos", title: "غاجاكيساري يوغا (Gajakesari Yoga)", desc: "اقتران أو تربيع المشتري مع القمر: يمنح الحكمة، السمعة الطيبة، والقدرة القيادية." });
+  }
+  if (su.signIdx === me.signIdx) {
+    list.push({ type: "pos", title: "بودها-أديتيا يوغا (Budhaditya Yoga)", desc: "اجتماع الشمس وعطارد في برج واحد: يعزز الذكاء التحليلي والمهارات التجارية والإدارية." });
+  }
+  if (mo.signIdx === ma.signIdx) {
+    list.push({ type: "pos", title: "شاندرا-مانغال يوغا (Chandra-Mangal Yoga)", desc: "اقتران القمر والمريخ: يمنح جرأة عملية وطموحاً مالياً قوياً." });
+  }
+  if ([1, 4, 7, 10].includes(ve.house) && [1, 6, 11].includes(ve.signIdx)) {
+    list.push({ type: "pos", title: "مالافيا يوغا (Malavya - بانش ماهابوروشا)", desc: "الزهرة في بيتها أو شرفها في وتد: جاذبية، ذوق فني رفيع، ورخاء مادي وعاطفي." });
+  }
+  if ([1, 4, 7, 10].includes(ju.house) && [3, 8, 11].includes(ju.signIdx)) {
+    list.push({ type: "pos", title: "هامسا يوغا (Hamsa - بانش ماهابوروشا)", desc: "المشتري في بيته أو شرفه في وتد: بركة، حكمة، ومكانة اجتماعية محترمة." });
+  }
+  if ([1, 4, 7, 10].includes(ma.house) && [0, 7, 9].includes(ma.signIdx)) {
+    list.push({ type: "pos", title: "روتشاكا يوغا (Ruchaka - بانش ماهابوروشا)", desc: "المريخ في بيته أو شرفه في وتد: شجاعة، قوة بدنية، وقدرة قيادية حاسمة." });
+  }
+  if ([1, 4, 7, 10].includes(me.house) && [2, 5].includes(me.signIdx)) {
+    list.push({ type: "pos", title: "بهادرا يوغا (Bhadra - بانش ماهابوروشا)", desc: "عطارد في بيته أو شرفه في وتد: ذكاء حاد، براعة في التواصل والتجارة والبرمجة." });
+  }
+  if ([1, 4, 7, 10].includes(sa.house) && [6, 9, 10].includes(sa.signIdx)) {
+    list.push({ type: "pos", title: "شاشا يوغا (Sasa - بانش ماهابوروشا)", desc: "زحل في بيته أو شرفه في وتد: انضباط، طول نفس، وسلطة إدارية راسخة." });
+  }
+
+  const vargPlanets = planets.filter(p => p.isVargottama).map(p => p.name);
+  if (vargPlanets.length > 0) {
+    list.push({ type: "pos", title: `فارغوتاما (Vargottama): ${vargPlanets.join('، ')}`, desc: "تطابق برج الكوكب بين D1 و D9 يضاعف قوته وثبات نتائجه في الحياة." });
+  }
+
+  if ([1, 2, 4, 7, 8, 12].includes(ma.house)) {
+    list.push({ type: "neg", title: "مانغال دوشا (Mangal Dosha)", desc: `المريخ في البيت ${ma.house}: طاقة عالية وحماس قد يسبب توتراً عاطفياً ما لم يوازنه تفاهم متبادل.` });
+  } else {
+    list.push({ type: "pos", title: "خلو الخريطة من مانغال دوشا (Non-Manglik)", desc: `المريخ في البيت ${ma.house}، مما يدعم الهدوء والاستقرار في الشراكات.` });
+  }
+
+  const rLon = ra.lon;
+  const allOnSideA = planets.slice(0, 7).every(p => norm360(p.lon - rLon) < 180);
+  const allOnSideB = planets.slice(0, 7).every(p => norm360(p.lon - rLon) > 180);
+  if (allOnSideA || allOnSideB) {
+    list.push({ type: "neg", title: "كال ساربا يوغا (Kaal Sarp Yoga)", desc: "انحصار الكواكب السبعة بين محوري راهو وكيتو: مسار حياة مليء بالتحولات الكبرى والطموح الاستثنائي." });
+  }
+  return list;
+}
+
+// ==================== AUTHENTIC 8-KOOTA ASHTAKOOT ENGINE ====================
+function calculateAshtakoot(c1, c2) {
+  const m1 = c1.planets[1], m2 = c2.planets[1];
+  const s1 = SIGNS[m1.signIdx], s2 = SIGNS[m2.signIdx];
+  const n1 = NAKSHATRAS[m1.nakIdx], n2 = NAKSHATRAS[m2.nakIdx];
+
+  const varnaPts = s1.varna >= s2.varna ? 1 : 0;
+
+  let vashyaPts = 1;
+  if (s1.vashya === s2.vashya) vashyaPts = 2;
+  else if ((s1.vashya === "vanachara" && s2.vashya === "chatushpada") || (s2.vashya === "vanachara" && s1.vashya === "chatushpada")) vashyaPts = 0;
+  else if ((s1.vashya === "manava" && s2.vashya === "jalachara") || (s2.vashya === "manava" && s1.vashya === "jalachara")) vashyaPts = 1;
+  else vashyaPts = 0.5;
+
+  const t12 = ((m2.nakIdx - m1.nakIdx + 27) % 27) % 9;
+  const t21 = ((m1.nakIdx - m2.nakIdx + 27) % 27) % 9;
+  const badTaras = [2, 4, 6];
+  const ok12 = !badTaras.includes(t12), ok21 = !badTaras.includes(t21);
+  const taraPts = (ok12 && ok21) ? 3 : (ok12 || ok21) ? 1.5 : 0;
+
+  let yoniPts = 2;
+  if (n1.yoniId === n2.yoniId) yoniPts = 4;
+  else if (YONI_ENEMIES.some(pair => (pair[0] === n1.yoniId && pair[1] === n2.yoniId) || (pair[1] === n1.yoniId && pair[0] === n2.yoniId))) yoniPts = 0;
+  else if (Math.abs(n1.yoniId - n2.yoniId) <= 3) yoniPts = 3;
+
+  const l1 = s1.lord, l2 = s2.lord;
+  const r12 = PLANET_REL[l1][l2], r21 = PLANET_REL[l2][l1];
+  let maitriPts = 3;
+  if (l1 === l2 || (r12 === 1 && r21 === 1)) maitriPts = 5;
+  else if ((r12 === 1 && r21 === 0) || (r12 === 0 && r21 === 1)) maitriPts = 4;
+  else if (r12 === 0 && r21 === 0) maitriPts = 3;
+  else if ((r12 === 1 && r21 === -1) || (r12 === -1 && r21 === 1)) maitriPts = 1;
+  else if ((r12 === 0 && r21 === -1) || (r12 === -1 && r21 === 0)) maitriPts = 0.5;
+  else maitriPts = 0;
+
+  let ganaPts = 0;
+  if (n1.gana === n2.gana) ganaPts = 6;
+  else if ((n1.gana === "D" && n2.gana === "M") || (n1.gana === "M" && n2.gana === "D")) ganaPts = 5;
+  else if ((n1.gana === "D" && n2.gana === "R") || (n1.gana === "R" && n2.gana === "D")) ganaPts = 1;
+  else ganaPts = 0;
+
+  const signDiff = ((m2.signIdx - m1.signIdx + 12) % 12) + 1;
+  const badBhakoot = [2, 5, 6, 8, 9, 12].includes(signDiff);
+  let bhakootPts = badBhakoot ? 0 : 7;
+  let bhakootNote = badBhakoot ? `مسافة البرجين (${signDiff})` : `تناغم أبراج ممتاز (${signDiff})`;
+  if (badBhakoot && (l1 === l2 || (r12 === 1 && r21 === 1))) bhakootNote += " — مخففة بصداقة الحكام";
+
+  let nadiPts = n1.nadi !== n2.nadi ? 8 : 0;
+  let nadiNote = n1.nadi !== n2.nadi ? `${n1.nadiAr} ↔ ${n2.nadiAr}` : `تشابه نادي (${n1.nadiAr})`;
+  if (nadiPts === 0 && (m1.signIdx === m2.signIdx && m1.nakIdx !== m2.nakIdx)) nadiNote += " — استثناء مخفف";
+
+  const total = +(varnaPts + vashyaPts + taraPts + yoniPts + maitriPts + ganaPts + bhakootPts + nadiPts).toFixed(1);
+  const breakdown = [
+    { key: "Varna", ar: "التوافق الروحي (Varna)", pts: varnaPts, max: 1, note: `${s1.el} ↔ ${s2.el}` },
+    { key: "Vashya", ar: "الجاذبية والتأثير (Vashya)", pts: vashyaPts, max: 2, note: `${s1.ar} ↔ ${s2.ar}` },
+    { key: "Tara", ar: "القدر والحظ المشترك (Tara)", pts: taraPts, max: 3, note: `${TARA_NAMES[t12]}` },
+    { key: "Yoni", ar: "الانسجام الحميمي (Yoni)", pts: yoniPts, max: 4, note: `${n1.yoni} ↔ ${n2.yoni}` },
+    { key: "Maitri", ar: "المودة الفكرية (Graha Maitri)", pts: maitriPts, max: 5, note: `${l1} ↔ ${l2}` },
+    { key: "Gana", ar: "توافق الطباع (Gana)", pts: ganaPts, max: 6, note: `${n1.ganaAr} ↔ ${n2.ganaAr}` },
+    { key: "Bhakoot", ar: "الاستقرار والازدهار (Bhakoot)", pts: bhakootPts, max: 7, note: bhakootNote },
+    { key: "Nadi", ar: "الكيمياء الحيوية (Nadi)", pts: nadiPts, max: 8, note: nadiNote }
+  ];
+
+  return { total, varnaPts, vashyaPts, taraPts, yoniPts, maitriPts, ganaPts, bhakootPts, nadiPts, breakdown };
+}
+
+// ==================== GLOBAL STATE & STORAGE ====================
+let primaryChart = null;
+let partnerChart = null;
+let lastSynastryData = null;
+let familyMembers = [];
+let isSpeaking = false;
+
+function saveFamilyToStorage() {
+  const raw = familyMembers.map(m => ({ name: m.name, role: m.role, cityIdx: m.cityIdx, ...m.birthParts }));
+  localStorage.setItem('jyotish_family_v2', JSON.stringify(raw));
+}
+
+function loadFamilyFromStorage() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('jyotish_family_v2') || '[]');
+    if (Array.isArray(raw) && raw.length > 0) {
+      familyMembers = raw.map(x => computeSiderealChart(x.name, x.role, x.y, x.m, x.d, x.hour, x.min, x.cityIdx, new Date()));
+      renderFamilyList();
+    }
+  } catch (e) {}
+}
+
+function initApp() {
+  const badge = document.getElementById('engine_badge');
+  badge.textContent = typeof Astronomy !== 'undefined' ? "● محرك JPL/NASA الدقيق نشط" : "● وضع الأوفلاين التحليلي نشط";
+
+  ['p_city', 's_city', 'f_city'].forEach(id => {
+    const sel = document.getElementById(id);
+    CITIES.forEach((c, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx; opt.textContent = c.name;
+      sel.appendChild(opt);
+    });
+  });
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  document.getElementById('tm_date').value = todayStr;
+  document.getElementById('syn_date').value = todayStr;
+
+  loadFamilyFromStorage();
+  runPrimaryAnalysis();
+}
+
+function switchTab(tabId, btn) {
+  if (tabId !== 'tab-palmistry') stopPalmCamera();
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+function switchSub(subId, btn) {
+  document.querySelectorAll('.ind-sub').forEach(s => s.style.display = 'none');
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  document.getElementById(subId).style.display = 'block';
+  btn.classList.add('active');
+}
+
+function loadSamplePrimary() {
+  document.getElementById('p_name').value = "مينا سمير";
+  document.getElementById('p_city').value = 0;
+  document.getElementById('p_day').value = 21;
+  document.getElementById('p_month').value = 5;
+  document.getElementById('p_year').value = 1985;
+  document.getElementById('p_hour').value = 14;
+  document.getElementById('p_min').value = 0;
+  runPrimaryAnalysis();
+  showToast("تم تحميل البيانات التجريبية وحساب الخريطة");
+}
+
+// ==================== TAB 1 RENDERING & SPEECH ====================
+function runPrimaryAnalysis() {
+  const name = document.getElementById('p_name').value || "المستخدم";
+  const cityIdx = +document.getElementById('p_city').value;
+  const d = +document.getElementById('p_day').value;
+  const m = +document.getElementById('p_month').value;
+  const y = +document.getElementById('p_year').value;
+  const h = +document.getElementById('p_hour').value;
+  const min = +document.getElementById('p_min').value;
+
+  primaryChart = computeSiderealChart(name, "self", y, m, d, h, min, cityIdx, new Date());
+  document.getElementById('primary-results').style.display = 'block';
+  document.getElementById('res_lagna').textContent = `${SIGNS[primaryChart.lagnaSign].ar} (${(primaryChart.lagnaSid % 30).toFixed(1)}°)`;
+  document.getElementById('res_rashi').textContent = primaryChart.planets[1].signName;
+  document.getElementById('res_nak').textContent = `${primaryChart.planets[1].nakName.split(' ')[0]} - ربع ${primaryChart.planets[1].pada}`;
+  document.getElementById('res_dasha').textContent = `${primaryChart.activeMaha.lord} / ${primaryChart.activeAntar.lord} / ${primaryChart.activePrat.lord}`;
+
+  renderVargaChart();
+  renderPlanetsTable();
+  updateTimeMachine();
+  renderYogasAndNarrative();
+  renderCompass();
+  startCrystalDaemon();
+}
+
+function toggleSpeakReport() {
+  if (!('speechSynthesis' in window)) { showToast("المتصفح لا يدعم القراءة الصوتية", true); return; }
+  const btn = document.getElementById('btn_speak');
+  if (isSpeaking) { window.speechSynthesis.cancel(); isSpeaking = false; btn.textContent = "🔊 استماع صوتي"; return; }
+  if (!primaryChart) runPrimaryAnalysis();
+  const p = primaryChart;
+  const text = `ملخص الخريطة الفيدية للاسم ${p.name}. الطالع هو برج ${SIGNS[p.lagnaSign].ar} وحاكمه كوكب ${SIGNS[p.lagnaSign].lord}. البرج القمري هو ${p.planets[1].signName} في منزلة ${p.planets[1].nakName.split(' ')[0]}. وتمر حالياً بفترة الداشا الكبرى لكوكب ${p.activeMaha.lord}، والصغرى لكوكب ${p.activeAntar.lord}، والدقيقة لكوكب ${p.activePrat.lord}.`;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'ar-EG'; utter.rate = 0.95;
+  utter.onend = utter.onerror = () => { isSpeaking = false; btn.textContent = "🔊 استماع صوتي"; };
+  isSpeaking = true; btn.textContent = "⏹️ إيقاف";
+  window.speechSynthesis.speak(utter);
+}
+
+function renderVargaChart() {
+  const vKey = document.getElementById('varga_select').value;
+  const vData = primaryChart.vargas[vKey];
+  const houses = Array.from({ length: 12 }, () => []);
+  vData.planets.forEach(p => houses[p.house - 1].push(p.name));
+
+  const centers = [
+    [200, 88], [100, 42], [44, 98], [94, 198], [44, 298], [100, 350],
+    [200, 304], [300, 350], [356, 298], [306, 198], [356, 98], [300, 42]
+  ];
+
+  let svg = `<svg viewBox="0 0 400 400" width="100%" height="100%">
+    <rect x="4" y="4" width="392" height="392" fill="#0b1021" stroke="#f5b942" stroke-width="2"/>
+    <line x1="4" y1="4" x2="396" y2="396" stroke="#2a3868" stroke-width="1.5"/>
+    <line x1="396" y1="4" x2="4" y2="396" stroke="#2a3868" stroke-width="1.5"/>
+    <polygon points="200,4 396,200 200,396 4,200" fill="none" stroke="#f5b942" stroke-width="1.5"/>`;
+
+  for (let i = 0; i < 12; i++) {
+    const signNum = ((vData.lagnaSign + i) % 12) + 1;
+    const [cx, cy] = centers[i];
+    svg += `<text x="${cx}" y="${cy - 14}" fill="#94a3b8" font-size="10.5" text-anchor="middle">${signNum} (${SIGNS[signNum - 1].ar})</text>`;
+    const pArr = houses[i];
+    if (pArr.length === 0) {
+      svg += `<text x="${cx}" y="${cy + 5}" fill="#475569" font-size="10" text-anchor="middle">-</text>`;
+    } else {
+      for (let line = 0; line < pArr.length; line += 2) {
+        const chunk = pArr.slice(line, line + 2).join(' • ');
+        const yOff = (line / 2) * 14 + 3;
+        svg += `<text x="${cx}" y="${cy + yOff}" fill="#f5b942" font-size="10.5" font-weight="bold" text-anchor="middle">${chunk}</text>`;
+      }
+    }
+  }
+  svg += `</svg>`;
+  document.getElementById('north-chart-container').innerHTML = svg;
+}
+
+function renderPlanetsTable() {
+  const tbody = document.querySelector('#planets-table tbody');
+  tbody.innerHTML = '';
+  primaryChart.planets.forEach(p => {
+    const badges = [
+      p.retro ? '<span class="tag tag-neg">تراجع</span>' : '',
+      p.isCombust ? '<span class="tag tag-neg">محترق</span>' : '',
+      p.isVargottama ? '<span class="tag tag-gold">فارغوتاما</span>' : ''
+    ].join('');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${p.name}</strong> ${badges}</td>
+      <td>${p.signName}</td>
+      <td>${p.degInSign}°</td>
+      <td>البيت ${p.house}</td>
+      <td>${p.nakName.split(' ')[0]} (${p.pada})</td>
+      <td>${p.dignity}</td>
+      <td><span class="tag ${p.strengthScore >= 70 ? 'tag-pos' : p.strengthScore <= 35 ? 'tag-neg' : 'tag-neu'}">${p.strengthScore}%</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function updateTimeMachine() {
+  if (!primaryChart) return;
+  const targetStr = document.getElementById('tm_date').value || new Date().toISOString().slice(0, 10);
+  const targetDate = parseDateInput(targetStr);
+  const transit = computeSiderealChart("Transit", "transit", targetDate.getFullYear(), targetDate.getMonth() + 1, targetDate.getDate(), 12, 0, primaryChart.cityIdx, targetDate);
+
+  const natalMoonSign = primaryChart.planets[1].signIdx;
+  const natalMoonNak = primaryChart.planets[1].nakIdx;
+  const moonHouse = ((transit.planets[1].signIdx - natalMoonSign + 12) % 12) + 1;
+  const jupHouse = ((transit.planets[4].signIdx - natalMoonSign + 12) % 12) + 1;
+  const satHouse = ((transit.planets[6].signIdx - natalMoonSign + 12) % 12) + 1;
+  const taraIdx = ((transit.planets[1].nakIdx - natalMoonNak + 27) % 27) % 9;
+
+  let satStatus = "عبور زحل عادي";
+  if ([12, 1, 2].includes(satHouse)) satStatus = `⚠️ فترة سادي ساتي (Sade Sati - المرحلة ${satHouse === 12 ? 'الأولى' : satHouse === 1 ? 'الذروة' : 'الأخيرة'})`;
+  else if ([4, 8].includes(satHouse)) satStatus = `⚠️ فترة دايا (Dhaiya - عبور زحل في البيت ${satHouse})`;
+  else if ([3, 6, 11].includes(satHouse)) satStatus = `✅ زحل في موقع داعم جداً (البيت ${satHouse})`;
+
+  let dailyScore = 65;
+  if ([1, 3, 6, 10, 11].includes(moonHouse)) dailyScore += 18;
+  else if ([8, 12].includes(moonHouse)) dailyScore -= 22;
+  if ([1, 3, 5, 7, 8].includes(taraIdx)) dailyScore += 10;
+  else if ([2, 4, 6].includes(taraIdx)) dailyScore -= 10;
+  dailyScore = Math.max(25, Math.min(96, dailyScore));
+
+  const dailyNote = moonHouse === 8
+    ? "تنبيه فلكي (Chandrashtama): عبور القمر في البيت 8 من قمرك؛ يُنصح بالهدوء وتأجيل القرارات المالية الحساسة."
+    : dailyScore >= 75
+    ? `يوم قوي جداً! القمر في البيت ${moonHouse} مع تارا (${TARA_NAMES[taraIdx]}) يمنحك صفاءً ذهنياً ودعماً للإنجاز.`
+    : `يوم متوازن (تارا: ${TARA_NAMES[taraIdx]}) مناسب لمتابعة الأعمال الروتينية والتخطيط بهدوء.`;
+
+  document.getElementById('tm-daily-box').innerHTML = `
+    <div class="report-block">
+      <h4>📅 التوقع اليومي الدقيق ليوم (${targetStr}) — مؤشر الطاقة: ${dailyScore}%</h4>
+      <p style="margin:4px 0;">${dailyNote}</p>
+      <p style="margin:4px 0; font-size:0.82rem; color:var(--cyan);">
+        المشتري في البيت <strong>${jupHouse}</strong> من قمرك • زحل في البيت <strong>${satHouse}</strong> (${satStatus})
+      </p>
+    </div>
+  `;
+
+  const months = +document.getElementById('tm_future_months').value;
+  let futureHTML = `<div class="report-block"><h4>🚀 استشراف المستقبل (${months} شهر قادم — أبرز المحطات)</h4>`;
+  for (let i = 1; i <= months; i += 2) {
+    const fDate = new Date(targetDate.getFullYear(), targetDate.getMonth() + i, 15);
+    const fStr = fDate.toISOString().slice(0, 7);
+    const fTransit = computeSiderealChart("F", "f", fDate.getFullYear(), fDate.getMonth() + 1, 15, 12, 0, primaryChart.cityIdx, fDate);
+    const sunH = ((fTransit.planets[0].signIdx - primaryChart.lagnaSign + 12) % 12) + 1;
+    const marsH = ((fTransit.planets[2].signIdx - primaryChart.lagnaSign + 12) % 12) + 1;
+    const jupH = ((fTransit.planets[4].signIdx - primaryChart.lagnaSign + 12) % 12) + 1;
+    const isGood = [1, 5, 9, 10, 11].includes(sunH);
+    futureHTML += `<div style="margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #263156;">
+      <span class="tag ${isGood ? 'tag-pos' : 'tag-neg'}">${isGood ? 'دعم وتوسع' : 'ضغط وتركيز'}</span>
+      <strong>شهر ${fStr}:</strong> الشمس في البيت ${sunH} (${HOUSE_THEMES[sunH]})، والمريخ في البيت ${marsH} (${HOUSE_THEMES[marsH]})، والمشتري يدعم البيت ${jupH} (${HOUSE_THEMES[jupH]}).
+    </div>`;
+  }
+  futureHTML += `</div>`;
+  document.getElementById('tm-future-box').innerHTML = futureHTML;
+
+  const pastYears = +document.getElementById('tm_past_years').value;
+  let pastHTML = `<div class="report-block"><h4>🕰️ مسح السنوات الماضية (أهم المحطات في آخر ${pastYears} سنوات)</h4>`;
+  const bp = primaryChart.birthParts;
+  for (let yOff = pastYears; yOff >= 1; yOff--) {
+    const pYear = targetDate.getFullYear() - yOff;
+    const checkD = new Date(pYear, 6, 15);
+    const pastChart = computeSiderealChart(primaryChart.name, "self", bp.y, bp.m, bp.d, bp.hour, bp.min, primaryChart.cityIdx, checkD);
+    pastHTML += `<div style="margin-bottom:5px;">
+      <strong>عام ${pYear}:</strong> كنت تحت تأثير فترة <strong>(${pastChart.activeMaha.lord} / ${pastChart.activeAntar.lord})</strong> — محطة تحول مرتبطة بشؤون البيوت التي يحكمها هذان الكوكبان.
+    </div>`;
+  }
+  pastHTML += `</div>`;
+  document.getElementById('tm-past-box').innerHTML = pastHTML;
+}
+
+function renderYogasAndNarrative() {
+  document.getElementById('yogas-list').innerHTML = primaryChart.yogas.map(y => `
+    <div class="report-block">
+      <h4><span class="tag ${y.type === 'pos' ? 'tag-pos' : 'tag-neg'}">${y.type === 'pos' ? 'يوغا قوة' : 'تنبيه دوشا'}</span> ${y.title}</h4>
+      <p style="margin:4px 0 0;">${y.desc}</p>
+    </div>
+  `).join('');
+
+  const p1 = primaryChart;
+  document.getElementById('ind-narrative').innerHTML = `
+    <div class="report-block">
+      <h4>📌 الخلاصة التحليلية لشخصية (${p1.name})</h4>
+      <p>طالعك الفيدي هو <strong>${SIGNS[p1.lagnaSign].ar}</strong> (${SIGNS[p1.lagnaSign].el}) وحاكمه <strong>${SIGNS[p1.lagnaSign].lord}</strong>، بينما قمرك في <strong>${p1.planets[1].signName}</strong> بمنزلة <strong>${p1.planets[1].nakName}</strong>.</p>
+      <p>الداشا النشطة حالياً: <strong>${p1.activeMaha.lord}</strong> الكبرى (تنتهي ${p1.matrix32.ind05_activeDasha.mahaEnd}) / <strong>${p1.activeAntar.lord}</strong> الصغرى (تنتهي ${p1.matrix32.ind05_activeDasha.antarEnd}) / <strong>${p1.activePrat.lord}</strong> الدقيقة (تنتهي ${p1.matrix32.ind05_activeDasha.pratEnd}).</p>
+    </div>
+  `;
+}
+
+// ==================== TAB 2: SYNASTRY ====================
+function runSynastryAnalysis() {
+  if (!primaryChart) runPrimaryAnalysis();
+  const sName = document.getElementById('s_name').value || "الشريك";
+  const sCity = +document.getElementById('s_city').value;
+  const sd = +document.getElementById('s_day').value;
+  const sm = +document.getElementById('s_month').value;
+  const sy = +document.getElementById('s_year').value;
+  const sh = +document.getElementById('s_hour').value;
+  const smin = +document.getElementById('s_min').value;
+  const evalDateStr = document.getElementById('syn_date').value || new Date().toISOString().slice(0, 10);
+  const evalDate = parseDateInput(evalDateStr);
+
+  partnerChart = computeSiderealChart(sName, "spouse", sy, sm, sd, sh, smin, sCity, evalDate);
+  const guna = calculateAshtakoot(primaryChart, partnerChart);
+
+  const p1D9Lagna = primaryChart.vargas.D9.lagnaSign;
+  const p2D9Lagna = partnerChart.vargas.D9.lagnaSign;
+  const d9Diff = ((p2D9Lagna - p1D9Lagna + 12) % 12) + 1;
+  const d9Score = [1, 5, 7, 9, 11].includes(d9Diff) ? "ممتاز (88%)" : [3, 4, 10].includes(d9Diff) ? "جيد جداً (76%)" : "متوسط يحتاج حوار (64%)";
+
+  const transit = computeSiderealChart("T", "t", evalDate.getFullYear(), evalDate.getMonth() + 1, evalDate.getDate(), 12, 0, primaryChart.cityIdx, evalDate);
+  const hFrom = (tPlanetIdx, natalChart) => ((transit.planets[tPlanetIdx].signIdx - natalChart.planets[1].signIdx + 12) % 12) + 1;
+
+  const veH1 = hFrom(5, primaryChart), veH2 = hFrom(5, partnerChart);
+  const moH1 = hFrom(1, primaryChart), moH2 = hFrom(1, partnerChart);
+  const maH1 = hFrom(2, primaryChart), maH2 = hFrom(2, partnerChart);
+  const juH1 = hFrom(4, primaryChart), juH2 = hFrom(4, partnerChart);
+  const meH1 = hFrom(3, primaryChart);
+
+  let score = 60;
+  score += [1,2,3,4,5,8,9,11,12].includes(veH1) ? 7 : -6;
+  score += [1,2,3,4,5,8,9,11,12].includes(veH2) ? 6 : -5;
+  score += [1,3,6,7,10,11].includes(moH1) ? 7 : ([4,8,12].includes(moH1) ? -7 : 1);
+  score += [1,3,6,7,10,11].includes(moH2) ? 7 : ([4,8,12].includes(moH2) ? -7 : 1);
+  score += [3,6,11].includes(maH1) ? 5 : ([1,4,7,8,12].includes(maH1) ? -6 : 0);
+  score += [3,6,11].includes(maH2) ? 4 : ([1,4,7,8,12].includes(maH2) ? -5 : 0);
+  score += [2,5,7,9,11].includes(juH1) ? 5 : 0;
+  score += [2,5,7,9,11].includes(juH2) ? 5 : 0;
+  score += [2,4,6,8,10,11].includes(meH1) ? 4 : -2;
+
+  const todayScore = Math.max(28, Math.min(96, Math.round(score)));
+  const pctGuna = Math.round((guna.total / 36) * 100);
+  const dailyAdvice = todayScore >= 78
+    ? "طاقة تواصل ومودة مرتفعة؛ يوم ممتاز للتقارب أو حسم قرارات مشتركة."
+    : todayScore >= 58
+    ? "الجو العام مستقر مع حساسية بسيطة في التفاصيل اليومية؛ يُفضل الاستماع الهادئ وتجنب النقاشات الحادة."
+    : "ضغط عبوري مؤقت يرفع سرعة الانفعال؛ الإرشاد: تأجيل العتاب والمواضيع الشائكة ليوم أهدأ.";
+
+  lastSynastryData = { evalDateStr, guna, pctGuna, d9Score, todayScore, dailyAdvice, veH1, veH2, moH1, moH2, maH1, maH2, juH1, juH2 };
+
+  document.getElementById('synastry-results').style.display = 'block';
+  document.getElementById('syn_score').textContent = `${guna.total} / 36 نقطة (${pctGuna}%)`;
+  document.getElementById('syn_d9').textContent = d9Score;
+  document.getElementById('syn_today_idx').textContent = `${todayScore}%`;
+
+  document.getElementById('syn_live_report').innerHTML = `
+    <div class="card-title">💞 تحليل العلاقة بين (${primaryChart.name}) و (${partnerChart.name}) — حالة اليوم (${evalDateStr})</div>
+    <div class="report-block">
+      <h4>1. التوافق الجوهري (Ashtakoot & D9 Navamsa)</h4>
+      <p>حصلت العلاقة على <strong>${guna.total} من 36 نقطة (${pctGuna}%)</strong>. توافق الطباع (Gana): <strong>${guna.ganaPts}/6</strong>، وتوافق الكيمياء الحيوية (Nadi): <strong>${guna.nadiPts}/8</strong>، والمودة الفكرية (Maitri): <strong>${guna.maitriPts}/5</strong>.</p>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pctGuna}%; background:${pctGuna >= 60 ? 'var(--emerald)' : pctGuna >= 50 ? 'var(--gold)' : 'var(--rose)'};"></div></div>
+    </div>
+    <div class="report-block">
+      <h4>2. وضع العلاقة اليوم (${evalDateStr}) — مؤشر الـ 5 كواكب: ${todayScore}%</h4>
+      <p>${dailyAdvice}</p>
+      <p style="font-size:0.8rem; color:var(--cyan); margin:4px 0 0;">
+        الزهرة (بيت ${veH1} / ${veH2}) • القمر (بيت ${moH1} / ${moH2}) • المريخ (بيت ${maH1} / ${maH2}) • المشتري (بيت ${juH1} / ${juH2})
+      </p>
+    </div>
+  `;
+
+  document.getElementById('syn_ashtakoot_table').innerHTML = `
+    <div class="card-title">📊 تفصيل معايير الـ Ashtakoot الثمانية (36 نقطة)</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المعيار</th><th>النقاط</th><th>التقييم</th><th>التفاصيل الفلكية</th></tr></thead>
+        <tbody>
+          ${guna.breakdown.map(b => {
+            const ratio = b.pts / b.max;
+            const tagCls = ratio >= 0.7 ? 'tag-pos' : ratio >= 0.4 ? 'tag-neu' : 'tag-neg';
+            const tagTxt = ratio >= 0.7 ? 'ممتاز' : ratio >= 0.4 ? 'متوسط' : 'تحدي';
+            return `<tr><td><strong>${b.ar}</strong></td><td><strong>${b.pts}</strong> / ${b.max}</td><td><span class="tag ${tagCls}">${tagTxt}</span></td><td>${b.note}</td></tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  let yearHTML = `<div class="card-title">📅 مسار العلاقة خلال عام قادم (ربع سنوي)</div>`;
+  for (let mOff = 1; mOff <= 12; mOff += 3) {
+    const fD = new Date(evalDate.getFullYear(), evalDate.getMonth() + mOff, 10);
+    const fT = computeSiderealChart("FT", "t", fD.getFullYear(), fD.getMonth() + 1, 10, 12, 0, primaryChart.cityIdx, fD);
+    const mH = ((fT.planets[2].signIdx - partnerChart.planets[1].signIdx + 12) % 12) + 1;
+    const vH = ((fT.planets[5].signIdx - primaryChart.planets[1].signIdx + 12) % 12) + 1;
+    const smooth = ![1, 4, 7, 8, 12].includes(mH);
+    yearHTML += `<div class="report-block">
+      <h4><span class="tag ${smooth ? 'tag-pos' : 'tag-neg'}">${smooth ? 'فترة انسجام' : 'تحدي مؤقت'}</span> ربع (${fD.toISOString().slice(0, 7)})</h4>
+      <p style="margin:4px 0 0;">${smooth ? 'تراجع الضغوط المريخية يدعم الاستقرار العاطفي والتخطيط المشترك.' : 'عبور المريخ يرفع الحساسية؛ الإرشاد: عدم تصعيد الخلافات الصغيرة.'} (الزهرة في البيت ${vH} من قمر الطرف الأول).</p>
+    </div>`;
+  }
+  document.getElementById('syn_year_forecast').innerHTML = yearHTML;
+}
+
+// ==================== TAB 3: FAMILY MATRIX ====================
+function addFamilyMember() {
+  if (familyMembers.length >= 10) { showToast("الحد الأقصى للمصفوفة الأسرية هو 10 أفراد.", true); return; }
+  const name = document.getElementById('f_name').value.trim();
+  if (!name) { showToast("أدخل اسم الفرد أولاً", true); return; }
+  const role = document.getElementById('f_role').value;
+  const cityIdx = +document.getElementById('f_city').value;
+  const d = +document.getElementById('f_day').value;
+  const m = +document.getElementById('f_month').value;
+  const y = +document.getElementById('f_year').value;
+  const [h, min] = document.getElementById('f_time').value.split(':').map(Number);
+
+  familyMembers.push(computeSiderealChart(name, role, y, m, d, h || 12, min || 0, cityIdx, new Date()));
+  document.getElementById('f_name').value = '';
+  saveFamilyToStorage();
+  renderFamilyList();
+  showToast(`تمت إضافة ${name} وحفظه تلقائياً`);
+}
+
+function loadSampleFamily() {
+  familyMembers = [
+    computeSiderealChart("مينا سمير", "self", 1985, 5, 21, 14, 0, 0, new Date()),
+    computeSiderealChart("ساندرا جمال", "spouse", 1991, 4, 28, 14, 0, 0, new Date()),
+    computeSiderealChart("هيفن مينا", "daughter", 2016, 6, 30, 12, 0, 0, new Date()),
+    computeSiderealChart("هيلن مينا", "daughter", 2023, 5, 1, 9, 15, 0, new Date())
+  ];
+  saveFamilyToStorage();
+  renderFamilyList();
+  analyzeFamilyMatrix();
+  showToast("تم تحميل الأسرة التجريبية (4 أفراد)");
+}
+
+function clearFamily() {
+  familyMembers = [];
+  saveFamilyToStorage();
+  renderFamilyList();
+  document.getElementById('family-analysis-output').style.display = 'none';
+}
+
+function renderFamilyList() {
+  document.getElementById('fam_count').textContent = familyMembers.length;
+  const box = document.getElementById('family-list');
+  if (familyMembers.length === 0) {
+    box.innerHTML = `<p style="color:var(--muted); font-size:0.83rem;">لم يتم إضافة أفراد بعد. أضف من 2 إلى 10 أفراد.</p>`;
+    return;
+  }
+  box.innerHTML = familyMembers.map((m, idx) => `
+    <div class="family-member-card">
+      <div>
+        <strong>${m.name}</strong> <span class="tag tag-neu">${ROLE_LABELS[m.role]}</span>
+        <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">الطالع: ${SIGNS[m.lagnaSign].ar} • القمر: ${m.planets[1].signName} • الداشا: ${m.activeMaha.lord}/${m.activeAntar.lord}</div>
+      </div>
+      <button class="btn btn-sm btn-rose" onclick="familyMembers.splice(${idx},1); saveFamilyToStorage(); renderFamilyList();">حذف</button>
+    </div>
+  `).join('');
+}
+
+function analyzeFamilyMatrix() {
+  if (familyMembers.length < 2) { showToast("أضف شخصين على الأقل لتشغيل تحليل العلاقات الأسرية.", true); return; }
+  const out = document.getElementById('family-analysis-output');
+  out.style.display = 'block';
+  let pairsHTML = '';
+
+  for (let i = 0; i < familyMembers.length; i++) {
+    for (let j = i + 1; j < familyMembers.length; j++) {
+      const a = familyMembers[i], b = familyMembers[j];
+      const guna = calculateAshtakoot(a, b);
+      const pct = Math.round((guna.total / 36) * 100);
+      const elemHarmony = SIGNS[a.lagnaSign].el === SIGNS[b.lagnaSign].el ? "تطابق عنصري مباشر" : "تكامل عناصر مختلف";
+      pairsHTML += `
+        <div class="report-block">
+          <h4>🔗 ${a.name} (${ROLE_LABELS[a.role]}) ↔ ${b.name} (${ROLE_LABELS[b.role]}) — انسجام ${pct}% (${guna.total}/36)</h4>
+          <p style="margin:4px 0;"><strong>التحليل الفلكي:</strong> ${elemHarmony} بين طالع (${SIGNS[a.lagnaSign].ar}) وطالع (${SIGNS[b.lagnaSign].ar}) • طباع (Gana): ${guna.ganaPts}/6 • مودة (Maitri): ${guna.maitriPts}/5.</p>
+          <p style="margin:4px 0; color:${pct >= 60 ? 'var(--emerald)' : 'var(--gold)'};">
+            <strong>الإرشاد:</strong> ${pct >= 60 ? 'رابطة داعمة تسهل التفاهم والتعاون المتبادل.' : 'اختلاف في إيقاع التفكير؛ يُنصح بمنح مساحة حرية وتجنب فرض الرأي الواحد.'}
+          </p>
+        </div>
+      `;
+    }
+  }
+
+  out.innerHTML = `
+    <div class="card">
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button class="btn btn-rose" style="margin-top:0;" onclick="exportPDFReport('family')">📄 تصدير PDF (مصفوفة الأسرة)</button>
+        <button class="btn btn-emerald" style="margin-top:0;" onclick="quickCopyFromTab('family')">📋 نسخ مصفوفة الأسرة</button>
+      </div>
+      <div class="card-title">📊 تقرير الديناميكية الأسرية الشاملة (${familyMembers.length} أفراد)</div>
+      <div class="report-block">
+        <h4>🧭 التوازن العنصري والبوصلة القيادية للأسرة</h4>
+        <p>الطاقات القمرية في الأسرة: <strong>${familyMembers.map(x => `${x.name} (${SIGNS[x.planets[1].signIdx].el})`).join(' + ')}</strong>. يمر <strong>${familyMembers[0].name}</strong> حالياً بمرحلة (${familyMembers[0].activeMaha.lord} / ${familyMembers[0].activeAntar.lord}).</p>
+      </div>
+      ${pairsHTML}
+    </div>
+  `;
+}
+
+// ==================== TAB 4: PALMISTRY (LIVE CAMERA + REAL CREASE CV) ====================
+let selectedPalmHand = 'right';
+let palmStream = null;
+
+function setPalmHand(side) {
+  selectedPalmHand = side;
+  document.getElementById('btn_hand_right').classList.toggle('active', side === 'right');
+  document.getElementById('btn_hand_left').classList.toggle('active', side === 'left');
+  const stencil = document.getElementById('palmStencil');
+  stencil.classList.toggle('mirror', side === 'left');
+  document.getElementById('palm_guide_text').textContent = side === 'right'
+    ? 'ضع الكف اليمنى داخل الإطار المفرّغ (الإبهام يمين)'
+    : 'ضع الكف اليسرى داخل الإطار المفرّغ (الإبهام يسار)';
+}
+
+async function startPalmCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showToast("المتصفح لا يدعم فتح الكاميرا مباشرة — استخدم زر رفع الصورة", true);
+    return;
+  }
+  stopPalmCamera();
+  try {
+    palmStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 960 }, height: { ideal: 1280 } },
+      audio: false
+    });
+    const video = document.getElementById('palmVideo');
+    video.srcObject = palmStream;
+    video.style.display = 'block';
+    document.getElementById('palmCanvas').style.display = 'none';
+    document.getElementById('palm_placeholder').style.display = 'none';
+    document.getElementById('palmStencil').style.display = 'flex';
+    document.getElementById('cam_controls').style.display = 'grid';
+    showToast("📷 الكاميرا مفتوحة — اضبط يدك داخل الإطار المفرّغ واضغط التقاط");
+  } catch (err) {
+    showToast("⚠️ تعذر فتح الكاميرا (تأكد من منح الإذن أو استخدم HTTPS / رفع صورة)", true);
+  }
+}
+
+function stopPalmCamera() {
+  if (palmStream) {
+    palmStream.getTracks().forEach(t => t.stop());
+    palmStream = null;
+  }
+  const video = document.getElementById('palmVideo');
+  if (video) { video.srcObject = null; video.style.display = 'none'; }
+  const ctrl = document.getElementById('cam_controls');
+  if (ctrl) ctrl.style.display = 'none';
+}
+
+function captureAndAnalyzePalm() {
+  const video = document.getElementById('palmVideo');
+  if (!video || !palmStream) { showToast("افتح الكاميرا أولاً", true); return; }
+  const canvas = document.getElementById('palmCanvas');
+  const w = 360, h = 480;
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+
+  // Center-crop video to 3:4 aspect matching the stencil box
+  const vw = video.videoWidth || 640, vh = video.videoHeight || 480;
+  const targetRatio = w / h, vidRatio = vw / vh;
+  let sx = 0, sy = 0, sw = vw, sh = vh;
+  if (vidRatio > targetRatio) { sw = vh * targetRatio; sx = (vw - sw) / 2; }
+  else { sh = vw / targetRatio; sy = (vh - sh) / 2; }
+
+  ctx.drawImage(video, sx, sy, sw, sh, 0, 0, w, h);
+  stopPalmCamera();
+  canvas.style.display = 'block';
+  document.getElementById('palmStencil').style.display = 'none';
+  analyzePalmCanvas(canvas, selectedPalmHand);
+}
+
+function processUploadedPalm(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  stopPalmCamera();
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.getElementById('palmCanvas');
+      const w = 360, h = 480;
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      const targetRatio = w / h, imgRatio = img.width / img.height;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (imgRatio > targetRatio) { sw = img.height * targetRatio; sx = (img.width - sw) / 2; }
+      else { sh = img.width / targetRatio; sy = (img.height - sh) / 2; }
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+      document.getElementById('palm_placeholder').style.display = 'none';
+      document.getElementById('palmStencil').style.display = 'none';
+      canvas.style.display = 'block';
+      analyzePalmCanvas(canvas, selectedPalmHand);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+  event.target.value = '';
+}
+
+// Real Offline Computer Vision Crease Detector (Local Dark-Valley + Sobel Gradient inside Anatomical Zones)
+function analyzePalmCanvas(canvas, handSide) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const imgData = ctx.getImageData(0, 0, W, H);
+  const d = imgData.data;
+
+  // 1. Grayscale array
+  const gray = new Float32Array(W * H);
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+    gray[p] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  }
+
+  // 2. Integral image for fast local mean (window radius = 7px) to detect dark creases regardless of lighting
+  const integ = new Float64Array((W + 1) * (H + 1));
+  for (let y = 1; y <= H; y++) {
+    let rowSum = 0;
+    for (let x = 1; x <= W; x++) {
+      rowSum += gray[(y - 1) * W + (x - 1)];
+      integ[y * (W + 1) + x] = integ[(y - 1) * (W + 1) + x] + rowSum;
+    }
+  }
+  const getLocalMean = (x, y, r) => {
+    const x1 = Math.max(0, x - r), y1 = Math.max(0, y - r);
+    const x2 = Math.min(W - 1, x + r), y2 = Math.min(H - 1, y + r);
+    const area = (x2 - x1 + 1) * (y2 - y1 + 1);
+    const sum = integ[(y2 + 1) * (W + 1) + (x2 + 1)] - integ[y1 * (W + 1) + (x2 + 1)]
+              - integ[(y2 + 1) * (W + 1) + x1] + integ[y1 * (W + 1) + x1];
+    return sum / area;
+  };
+
+  // Palm inner ROI aligned with the hollow stencil (x: 24%..66% for right, mirrored for left; y: 50%..86%)
+  const mapX = (nx) => handSide === 'right' ? Math.round(nx * W) : Math.round((1 - nx) * W);
+  const xMin = Math.min(mapX(0.24), mapX(0.66));
+  const xMax = Math.max(mapX(0.24), mapX(0.66));
+  const yMin = Math.round(0.50 * H);
+  const yMax = Math.round(0.86 * H);
+
+  // Metrics for 3 real anatomical zones
+  const zones = {
+    heart: { count: 0, depthSum: 0, cols: new Set(), color: [56, 189, 248] },   // Cyan (upper palm)
+    head:  { count: 0, depthSum: 0, cols: new Set(), color: [245, 185, 66] },   // Gold (mid palm)
+    life:  { count: 0, depthSum: 0, cols: new Set(), rows: new Set(), color: [244, 63, 94] } // Rose (thumb arc)
+  };
+
+  for (let y = yMin; y < yMax; y++) {
+    const ny = y / H;
+    for (let x = xMin; x < xMax; x++) {
+      const idx = y * W + x;
+      const localMean = getLocalMean(x, y, 7);
+      const valley = localMean - gray[idx]; // Positive when pixel is darker than immediate skin neighborhood
+
+      // Sobel edge strength
+      const gx = -gray[idx - W - 1] + gray[idx - W + 1] - 2 * gray[idx - 1] + 2 * gray[idx + 1] - gray[idx + W - 1] + gray[idx + W + 1];
+      const gy = -gray[idx - W - 1] - 2 * gray[idx - W] - gray[idx - W + 1] + gray[idx + W - 1] + 2 * gray[idx + W] + gray[idx + W + 1];
+      const grad = Math.sqrt(gx * gx + gy * gy);
+
+      // True crease criterion: local dark valley + clear edge gradient
+      if (valley > 7.5 && grad > 22) {
+        const nx = handSide === 'right' ? (x / W) : (1 - x / W);
+        let z = null;
+        if (ny >= 0.51 && ny <= 0.60 && nx >= 0.24 && nx <= 0.62) z = zones.heart;
+        else if (ny > 0.60 && ny <= 0.70 && nx >= 0.25 && nx <= 0.62) z = zones.head;
+        else if (ny > 0.62 && ny <= 0.85 && nx >= 0.42 && nx <= 0.65) z = zones.life;
+
+        if (z) {
+          z.count++;
+          z.depthSum += valley;
+          z.cols.add(x);
+          if (z.rows) z.rows.add(y);
+          // Highlight actual detected crease pixel directly on the palm photo
+          const p = idx * 4;
+          d[p]     = Math.round(d[p] * 0.25 + z.color[0] * 0.75);
+          d[p + 1] = Math.round(d[p + 1] * 0.25 + z.color[1] * 0.75);
+          d[p + 2] = Math.round(d[p + 2] * 0.25 + z.color[2] * 0.75);
+        }
+      }
+    }
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+
+  // Compute real percentages from detected pixels
+  const roiW = Math.max(1, xMax - xMin);
+  const roiH = Math.max(1, Math.round(0.23 * H));
+  const heartSpan = Math.min(100, Math.round((zones.heart.cols.size / (roiW * 0.85)) * 100));
+  const headSpan  = Math.min(100, Math.round((zones.head.cols.size  / (roiW * 0.85)) * 100));
+  const lifeSpan  = Math.min(100, Math.round((zones.life.rows.size  / (roiH * 0.85)) * 100));
+
+  const avgDepth = (z) => z.count > 0 ? Math.min(100, Math.round((z.depthSum / z.count) * 4.2)) : 0;
+  const heartDepth = avgDepth(zones.heart);
+  const headDepth  = avgDepth(zones.head);
+  const lifeDepth  = avgDepth(zones.life);
+
+  const totalDetected = zones.heart.count + zones.head.count + zones.life.count;
+  const qualityWarning = totalDetected < 120
+    ? `<p style="color:var(--rose); font-weight:700;">⚠️ الإضاءة أو وضوح الخطوط ضعيف (${totalDetected} نقطة مكتشفة) — يُنصح بإعادة التصوير في إضاءة جانبية أوضح مع ضبط اليد داخل الإطار.</p>`
+    : `<p style="color:var(--emerald); font-weight:700;">✅ تم استخراج ${totalDetected} نقطة خط حقيقية مباشرة من باطن الكف وتلوينها على الصورة.</p>`;
+
+  const interpret = (span, depth, highTxt, midTxt, lowTxt) => {
+    const score = Math.round(span * 0.6 + depth * 0.4);
+    return score >= 65 ? highTxt : score >= 35 ? midTxt : lowTxt;
+  };
+
+  const heartDesc = interpret(heartSpan, heartDepth,
+    "خط قلب ممتد وعميق: يعكس تعبيراً عاطفياً واضحاً وولاءً قوياً في العلاقات.",
+    "خط قلب متوازن: يجمع بين العاطفة والواقعية دون اندفاع.",
+    "خط قلب خفيف أو قصير: يميل صاحبه للكتمان العاطفي والتحكم العقلي في المشاعر.");
+
+  const headDesc = interpret(headSpan, headDepth,
+    "خط رأس واضح وممتد: يدل على قدرة تحليلية عالية وتخطيط عملي طويل المدى.",
+    "خط رأس متوسط: تفكير عملي مرن يوازن بين التفاصيل والنظرة العامة.",
+    "خط رأس خفيف: يعتمد على البديهة والقرارات السريعة أكثر من التعقيد.");
+
+  const lifeDesc = interpret(lifeSpan, lifeDepth,
+    "خط حياة عميق ومستمر: مؤشر على حيوية جسدية عالية وقدرة قوية على التحمل.",
+    "خط حياة متوازن: طاقة مستقرة تحتاج فقط لتنظيم فترات الراحة.",
+    "خط حياة رقيق أو متقطع: حساس للتوتر والضغوط اليومية ويستفيد من الروتين الهادئ.");
+
+  const sideTitle = handSide === 'left' ? "الكف اليسرى (الفطري والباطني)" : "الكف اليمنى (الواقع والمستقبل)";
+  const astroLink = primaryChart ? `مرتبط فلكياً بطالع <strong>${SIGNS[primaryChart.lagnaSign].ar}</strong> وحاكمه <strong>${SIGNS[primaryChart.lagnaSign].lord}</strong>.` : "";
+
+  document.getElementById('palm-report-output').innerHTML = `
+    <div class="report-block" style="margin-top:12px;">
+      <h4>✋ التحليل البصري الحقيقي — ${sideTitle}</h4>
+      ${qualityWarning}
+      <p style="font-size:0.82rem; color:var(--muted); margin:4px 0;">${astroLink}</p>
+      <p><strong>1. خط القلب (الأزرق):</strong> امتداد ${heartSpan}% • عمق ${heartDepth}% — ${heartDesc}</p>
+      <p><strong>2. خط الرأس (الذهبي):</strong> امتداد ${headSpan}% • عمق ${headDepth}% — ${headDesc}</p>
+      <p><strong>3. خط الحياة (الأحمر):</strong> امتداد ${lifeSpan}% • عمق ${lifeDepth}% — ${lifeDesc}</p>
+    </div>
+  `;
+  showToast("✅ تم استخراج وتحليل خطوط الكف الحقيقية!");
+}
+
+
+// ==================== TAB: MAGIC CRYSTAL (LA MER 24H OBSERVATORY ENGINE) ====================
+const CRYSTAL_TIERS = [
+  { min: 85, id: 'gold',   name: 'الذهبي الساطع — ملك كل الأحداث', color: '#ffd700', glow: 'rgba(255, 215, 0, 0.72)',
+    headline: '👑 ذروة الحسم والبيع في محل لامير!',
+    action: 'أقوى طاقة جذب مالي وبيع على مدار اليوم. ممتاز لإغلاق الصفقات الكبيرة، عرض العطور الفاخرة، إطلاق العروض، أو اتخاذ قرارات توسع.' },
+  { min: 70, id: 'violet', name: 'البنفسجي — رائع جداً جداً', color: '#a855f7', glow: 'rgba(168, 85, 247, 0.68)',
+    headline: '💎 طاقة بيع وكاريزما عالية جداً في لامير!',
+    action: 'توافد عملاء ممتاز وسهولة في الإقناع. استغل اللحظة في تسويق مستحضرات التجميل والعناية والبيع الإضافي (Upselling).' },
+  { min: 50, id: 'green',  name: 'الأخضر — طبيعي ومستقر', color: '#10b981', glow: 'rgba(16, 185, 129, 0.58)',
+    headline: '🌿 حركة بيع طبيعية وهادئة',
+    action: 'إيقاع عمل متوازن ومستقر. مناسب للبيع الاعتيادي، خدمة العملاء، ومتابعة الحسابات والمخزون بسلاسة.' },
+  { min: 35, id: 'orange', name: 'البرتقالي — احذر (تباطؤ/حساسية)', color: '#f97316', glow: 'rgba(249, 115, 22, 0.62)',
+    headline: '⚠️ احذر — تباطؤ مؤقت أو شد في التفاوض',
+    action: 'قد تظهر ترددات من العملاء أو حساسية في الأسعار. ركز على اللطف والاستماع وتجنب الخصومات الاندفاعية أو الصدام.' },
+  { min: 0,  id: 'red',    name: 'الأحمر — خطر / كساد أو إقفال المحل', color: '#ef4444', glow: 'rgba(239, 68, 68, 0.70)',
+    headline: '🛑 طاقة كساد وضغط — وقت راحة أو إقفال المحل',
+    action: 'أضعف نافذة فلكية للبيع والحسم. يُفضل استغلالها للراحة، ترتيب البترينات، الجرد، أو إقفال المحل مبكراً دون إجهاد.' }
+];
+
+const CHOGHADIYA_DAY = [
+  ['Udveg','Char','Labh','Amrit','Kaal','Shubh','Rog','Udveg'], // Sun
+  ['Amrit','Kaal','Shubh','Rog','Udveg','Char','Labh','Amrit'], // Mon
+  ['Rog','Udveg','Char','Labh','Amrit','Kaal','Shubh','Rog'],   // Tue
+  ['Labh','Amrit','Kaal','Shubh','Rog','Udveg','Char','Labh'],  // Wed
+  ['Shubh','Rog','Udveg','Char','Labh','Amrit','Kaal','Shubh'], // Thu
+  ['Char','Labh','Amrit','Kaal','Shubh','Rog','Udveg','Char'],  // Fri
+  ['Kaal','Shubh','Rog','Udveg','Char','Labh','Amrit','Kaal']   // Sat
+];
+
+const CHOGHADIYA_NIGHT = [
+  ['Shubh','Amrit','Char','Rog','Kaal','Labh','Udveg','Shubh'], // Sun
+  ['Char','Rog','Kaal','Labh','Udveg','Shubh','Amrit','Char'],  // Mon
+  ['Kaal','Labh','Udveg','Shubh','Amrit','Char','Rog','Kaal'],  // Tue
+  ['Udveg','Shubh','Amrit','Char','Rog','Kaal','Labh','Udveg'], // Wed
+  ['Amrit','Char','Rog','Kaal','Labh','Udveg','Shubh','Amrit'], // Thu
+  ['Rog','Kaal','Labh','Udveg','Shubh','Amrit','Char','Rog'],   // Fri
+  ['Labh','Udveg','Shubh','Amrit','Char','Rog','Kaal','Labh']   // Sat
+];
+
+const CHOG_INFO = {
+  'Amrit': { ar: 'أمريت (رحيق ذهبي — ممتاز لكل بيع وحسم)', pts: 15 },
+  'Labh':  { ar: 'لابهـ (أرباح ومكاسب — مثالي للتجارة)', pts: 14 },
+  'Shubh': { ar: 'شوبهـ (مبارك وميسّر — ممتاز للعملاء)', pts: 11 },
+  'Char':  { ar: 'تشار (حركة وتدفق — جيد للبيع السريع)', pts: 6 },
+  'Udveg': { ar: 'أودفيج (قلق وتوتر — احذر التسرع)', pts: -9 },
+  'Rog':   { ar: 'روج (خمول وضعف طاقة — كساد مؤقت)', pts: -13 },
+  'Kaal':  { ar: 'كال (إغلاق وعرقلة — تجنب الحسم)', pts: -16 }
+};
+
+let crystalLiveMode = true;
+let crystalPreviewDate = new Date();
+let crystalInterval = null;
+let lastCrystalEval = null;
+let lastCrystal24h = [];
+let lastCrystalNextChangeText = "";
+
+function getCrystalTier(score) {
+  for (let t of CRYSTAL_TIERS) {
+    if (score >= t.min) return t;
+  }
+  return CRYSTAL_TIERS[CRYSTAL_TIERS.length - 1];
+}
+
+function evaluateCrystalMoment(dateObj) {
+  if (!primaryChart) runPrimaryAnalysis();
+  const city = primaryChart.city;
+  const y = dateObj.getFullYear(), m = dateObj.getMonth() + 1, d = dateObj.getDate();
+  const h = dateObj.getHours(), min = dateObj.getMinutes();
+
+  // Compute exact live sky at this minute
+  const liveChart = computeSiderealChart("Live", "transit", y, m, d, h, min, primaryChart.cityIdx, dateObj);
+  const { sunrise, sunset } = getSunriseSunset(city, dateObj);
+  const nowMs = dateObj.getTime();
+  const srMs = sunrise.getTime(), ssMs = sunset.getTime();
+
+  // Determine Day vs Night slot for Hora (24h) & Choghadiya (16 slots)
+  const dayOfWeek = dateObj.getDay();
+  const dayLords = ["الشمس", "القمر", "المريخ", "عطارد", "المشتري", "الزهرة", "زحل"];
+  const todayLord = dayLords[dayOfWeek];
+  const startHoraIdx = HORA_ORDER.indexOf(todayLord);
+
+  let isDay = (nowMs >= srMs && nowMs < ssMs);
+  let horaLord = todayLord;
+  let chogKey = 'Char';
+  let inRahuKaal = false;
+  let inAbhijit = false;
+
+  if (isDay) {
+    const dayDur = Math.max(3600000, ssMs - srMs);
+    const horaIdx = Math.min(11, Math.max(0, Math.floor((nowMs - srMs) / (dayDur / 12))));
+    horaLord = HORA_ORDER[(startHoraIdx + horaIdx) % 7];
+    const chogIdx = Math.min(7, Math.max(0, Math.floor((nowMs - srMs) / (dayDur / 8))));
+    chogKey = CHOGHADIYA_DAY[dayOfWeek][chogIdx];
+
+    const rahuIdxMap = [7, 1, 6, 4, 5, 3, 2];
+    const rStart = srMs + rahuIdxMap[dayOfWeek] * (dayDur / 8);
+    const rEnd = rStart + (dayDur / 8);
+    inRahuKaal = (nowMs >= rStart && nowMs <= rEnd);
+
+    const midMs = srMs + dayDur / 2;
+    inAbhijit = (nowMs >= midMs - 24 * 60000 && nowMs <= midMs + 24 * 60000);
+  } else {
+    // Nighttime (either after sunset today or before sunrise today)
+    const prevDayIdx = nowMs < srMs ? (dayOfWeek + 6) % 7 : dayOfWeek;
+    const nightStart = nowMs >= ssMs ? ssMs : (ssMs - 86400000);
+    const nightEnd = nowMs >= ssMs ? (srMs + 86400000) : srMs;
+    const nightDur = Math.max(3600000, nightEnd - nightStart);
+    const nHoraIdx = Math.min(11, Math.max(0, Math.floor((nowMs - nightStart) / (nightDur / 12))));
+    const prevStartHoraIdx = HORA_ORDER.indexOf(dayLords[prevDayIdx]);
+    horaLord = HORA_ORDER[(prevStartHoraIdx + 12 + nHoraIdx) % 7];
+    const nChogIdx = Math.min(7, Math.max(0, Math.floor((nowMs - nightStart) / (nightDur / 8))));
+    chogKey = CHOGHADIYA_NIGHT[prevDayIdx][nChogIdx];
+  }
+
+  // Factor 1: Hora Lord strength for La Mer (Venus=cosmetics/beauty, Mercury=commerce, Jupiter=expansion, Moon=customers)
+  const natalHoraPlanet = primaryChart.planets.find(p => p.name === horaLord);
+  const horaBaseMap = { "الزهرة": 16, "عطارد": 13, "المشتري": 12, "القمر": 10, "الشمس": 5, "المريخ": -4, "زحل": -8 };
+  let horaPts = horaBaseMap[horaLord] || 0;
+  if (natalHoraPlanet && natalHoraPlanet.strengthScore >= 85) horaPts += 5; // Extra boost if exalted/own sign in Mina's chart
+
+  // Factor 2: Choghadiya Business Muhurta
+  const chogObj = CHOG_INFO[chogKey] || CHOG_INFO['Char'];
+  const chogPts = chogObj.pts;
+
+  // Factor 3: Live Transit Lagna (Ascendant moving every ~2h) & its D9 Navamsa (moving every ~13 min!)
+  const tLagnaSign = liveChart.lagnaSign;
+  const lagnaHouseFromNatal = ((tLagnaSign - primaryChart.lagnaSign + 12) % 12) + 1;
+  let lagnaPts = 0;
+  if ([1, 2, 5, 7, 9, 10, 11].includes(lagnaHouseFromNatal)) lagnaPts = 11;
+  else if ([3, 4].includes(lagnaHouseFromNatal)) lagnaPts = 4;
+  else if ([6, 8, 12].includes(lagnaHouseFromNatal)) lagnaPts = -12;
+
+  // Live Transit Lagna D9 micro-pulse (changes every ~13 minutes so the orb reacts continuously!)
+  const tLagnaD9 = liveChart.vargas.D9.lagnaSign;
+  const d9HouseFromNatalMoon = ((tLagnaD9 - primaryChart.planets[1].signIdx + 12) % 12) + 1;
+  let microPts = [1, 2, 5, 7, 9, 11].includes(d9HouseFromNatalMoon) ? 6 : ([6, 8, 12].includes(d9HouseFromNatalMoon) ? -6 : 1);
+
+  // Factor 4: Retail Planets Transit (Venus for cosmetics, Moon for foot traffic, Mercury for deals)
+  const natalMoonSign = primaryChart.planets[1].signIdx;
+  const veH = ((liveChart.planets[5].signIdx - natalMoonSign + 12) % 12) + 1;
+  const moH = ((liveChart.planets[1].signIdx - natalMoonSign + 12) % 12) + 1;
+  const meH = ((liveChart.planets[3].signIdx - natalMoonSign + 12) % 12) + 1;
+  let transitPts = 0;
+  transitPts += [1, 2, 4, 5, 7, 9, 11].includes(veH) ? 6 : -3;
+  transitPts += [1, 3, 6, 7, 10, 11].includes(moH) ? 6 : ([8, 12].includes(moH) ? -8 : 0);
+  transitPts += [2, 4, 6, 8, 10, 11].includes(meH) ? 4 : -2;
+
+  // Factor 5: Critical Windows (Rahu Kaal / Abhijit Muhurta)
+  let specialPts = 0;
+  let specialNote = "لا توجد نافذة استثنائية في هذه الدقيقة";
+  if (inRahuKaal) { specialPts = -20; specialNote = "⚠️ داخل فترة راهو كال (Rahu Kaal) — يُنصح بالحذر وتأجيل الحسم"; }
+  else if (inAbhijit) { specialPts = 16; specialNote = "👑 داخل النافذة الذهبية (Abhijit Muhurta) — قوة حسم قصوى!"; }
+
+  const rawScore = 54 + horaPts + chogPts + lagnaPts + microPts + transitPts + specialPts;
+  const score = Math.max(12, Math.min(99, Math.round(rawScore)));
+  const tier = getCrystalTier(score);
+
+  return {
+    dateObj, score, tier, horaLord, horaPts, chogKey, chogAr: chogObj.ar, chogPts,
+    tLagnaName: SIGNS[tLagnaSign].ar, tLagnaDeg: (liveChart.lagnaSid % 30).toFixed(1),
+    lagnaHouseFromNatal, lagnaPts, d9SignName: SIGNS[tLagnaD9].ar, microPts,
+    veH, moH, meH, transitPts, inRahuKaal, inAbhijit, specialPts, specialNote
+  };
+}
+
+// Ultra-fast minute-by-minute evaluator for the next 60-180 minutes (exact Lagna/D9/Hora/Choghadiya/RahuKaal/Abhijit)
+function fastEvaluateCrystalMinute(dateObj, baseEval) {
+  const city = primaryChart.city;
+  const y = dateObj.getFullYear(), m = dateObj.getMonth() + 1, d = dateObj.getDate();
+  const h = dateObj.getHours(), min = dateObj.getMinutes();
+
+  // Exact Sidereal Lagna & D9 at this exact minute
+  const jd = getJulianDay(y, m, d, h, min, city.tz);
+  const ayan = getLahiriAyanamsha(jd);
+  const T = (jd - 2451545.0) / 36525.0;
+  const dDays = jd - 2451545.0;
+  const gmst = norm360(280.46061837 + 360.98564736629 * dDays);
+  const lst = norm360(gmst + city.lon);
+  const eps = 23.439291 - 0.0130042 * T;
+  const ascRad = Math.atan2(Math.cos(toRad(lst)), -(Math.sin(toRad(lst)) * Math.cos(toRad(eps)) + Math.tan(toRad(city.lat)) * Math.sin(toRad(eps))));
+  const lagnaSid = norm360(toDeg(ascRad) - ayan);
+  const tLagnaSign = Math.floor(lagnaSid / 30);
+  const tLagnaD9 = getVargaSign(lagnaSid, 9);
+
+  const { sunrise, sunset } = getSunriseSunset(city, dateObj);
+  const nowMs = dateObj.getTime();
+  const srMs = sunrise.getTime(), ssMs = sunset.getTime();
+  const dayOfWeek = dateObj.getDay();
+  const dayLords = ["الشمس", "القمر", "المريخ", "عطارد", "المشتري", "الزهرة", "زحل"];
+  const todayLord = dayLords[dayOfWeek];
+  const startHoraIdx = HORA_ORDER.indexOf(todayLord);
+
+  let isDay = (nowMs >= srMs && nowMs < ssMs);
+  let horaLord = todayLord, chogKey = 'Char', inRahuKaal = false, inAbhijit = false;
+
+  if (isDay) {
+    const dayDur = Math.max(3600000, ssMs - srMs);
+    const horaIdx = Math.min(11, Math.max(0, Math.floor((nowMs - srMs) / (dayDur / 12))));
+    horaLord = HORA_ORDER[(startHoraIdx + horaIdx) % 7];
+    const chogIdx = Math.min(7, Math.max(0, Math.floor((nowMs - srMs) / (dayDur / 8))));
+    chogKey = CHOGHADIYA_DAY[dayOfWeek][chogIdx];
+
+    const rahuIdxMap = [7, 1, 6, 4, 5, 3, 2];
+    const rStart = srMs + rahuIdxMap[dayOfWeek] * (dayDur / 8);
+    const rEnd = rStart + (dayDur / 8);
+    inRahuKaal = (nowMs >= rStart && nowMs <= rEnd);
+
+    const midMs = srMs + dayDur / 2;
+    inAbhijit = (nowMs >= midMs - 24 * 60000 && nowMs <= midMs + 24 * 60000);
+  } else {
+    const prevDayIdx = nowMs < srMs ? (dayOfWeek + 6) % 7 : dayOfWeek;
+    const nightStart = nowMs >= ssMs ? ssMs : (ssMs - 86400000);
+    const nightEnd = nowMs >= ssMs ? (srMs + 86400000) : srMs;
+    const nightDur = Math.max(3600000, nightEnd - nightStart);
+    const nHoraIdx = Math.min(11, Math.max(0, Math.floor((nowMs - nightStart) / (nightDur / 12))));
+    const prevStartHoraIdx = HORA_ORDER.indexOf(dayLords[prevDayIdx]);
+    horaLord = HORA_ORDER[(prevStartHoraIdx + 12 + nHoraIdx) % 7];
+    const nChogIdx = Math.min(7, Math.max(0, Math.floor((nowMs - nightStart) / (nightDur / 8))));
+    chogKey = CHOGHADIYA_NIGHT[prevDayIdx][nChogIdx];
+  }
+
+  const natalHoraPlanet = primaryChart.planets.find(p => p.name === horaLord);
+  const horaBaseMap = { "الزهرة": 16, "عطارد": 13, "المشتري": 12, "القمر": 10, "الشمس": 5, "المريخ": -4, "زحل": -8 };
+  let horaPts = horaBaseMap[horaLord] || 0;
+  if (natalHoraPlanet && natalHoraPlanet.strengthScore >= 85) horaPts += 5;
+
+  const chogObj = CHOG_INFO[chogKey] || CHOG_INFO['Char'];
+  const chogPts = chogObj.pts;
+
+  const lagnaHouseFromNatal = ((tLagnaSign - primaryChart.lagnaSign + 12) % 12) + 1;
+  let lagnaPts = 0;
+  if ([1, 2, 5, 7, 9, 10, 11].includes(lagnaHouseFromNatal)) lagnaPts = 11;
+  else if ([3, 4].includes(lagnaHouseFromNatal)) lagnaPts = 4;
+  else if ([6, 8, 12].includes(lagnaHouseFromNatal)) lagnaPts = -12;
+
+  const d9HouseFromNatalMoon = ((tLagnaD9 - primaryChart.planets[1].signIdx + 12) % 12) + 1;
+  let microPts = [1, 2, 5, 7, 9, 11].includes(d9HouseFromNatalMoon) ? 6 : ([6, 8, 12].includes(d9HouseFromNatalMoon) ? -6 : 1);
+
+  let specialPts = 0;
+  if (inRahuKaal) specialPts = -20;
+  else if (inAbhijit) specialPts = 16;
+
+  const rawScore = 54 + horaPts + chogPts + lagnaPts + microPts + baseEval.transitPts + specialPts;
+  const score = Math.max(12, Math.min(99, Math.round(rawScore)));
+  const tier = getCrystalTier(score);
+
+  return { dateObj, score, tier, horaLord, chogKey, tLagnaName: SIGNS[tLagnaSign].ar, d9SignName: SIGNS[tLagnaD9].ar, inRahuKaal, inAbhijit };
+}
+
+function getChangeReason(prev, next) {
+  const reasons = [];
+  if (prev.inRahuKaal !== next.inRahuKaal) reasons.push(next.inRahuKaal ? "دخول راهو كال" : "انتهاء راهو كال");
+  if (prev.inAbhijit !== next.inAbhijit) reasons.push(next.inAbhijit ? "دخول النافذة الذهبية أبهيجيت" : "انتهاء أبهيجيت");
+  if (prev.horaLord !== next.horaLord) reasons.push(`تغير الساعة الكوكبية إلى ${next.horaLord}`);
+  if (prev.chogKey !== next.chogKey) reasons.push(`تغير شوقاديا إلى ${next.chogKey}`);
+  if (prev.tLagnaName !== next.tLagnaName) reasons.push(`انتقال الطالع العابر إلى ${next.tLagnaName}`);
+  if (reasons.length === 0 && prev.d9SignName !== next.d9SignName) reasons.push(`تغير نبضة D9 إلى ${next.d9SignName}`);
+  return reasons.length > 0 ? reasons.join(" + ") : "تغير الزاوية اللحظية";
+}
+
+function renderCrystalFutureStrip(baseEval) {
+  const barEl = document.getElementById('crystal_future_bar');
+  const alertEl = document.getElementById('crystal_next_change');
+  const ticksEl = document.getElementById('crystal_future_ticks');
+  const subEl = document.getElementById('crystal_future_subnote');
+  if (!barEl || !alertEl) return;
+
+  const baseMs = baseEval.dateObj.getTime();
+  const minutes = [];
+  let firstChange = null;
+  let minScore = baseEval.score, maxScore = baseEval.score;
+
+  // Scan next 60 minutes (minute by minute)
+  for (let m = 1; m <= 60; m++) {
+    const dt = new Date(baseMs + m * 60000);
+    const ev = fastEvaluateCrystalMinute(dt, baseEval);
+    minutes.push({ offset: m, ...ev });
+    if (ev.score < minScore) minScore = ev.score;
+    if (ev.score > maxScore) maxScore = ev.score;
+    if (!firstChange && ev.tier.id !== baseEval.tier.id) {
+      const prev = m === 1 ? baseEval : minutes[m - 2];
+      firstChange = { offset: m, ...ev, reason: getChangeReason(prev, ev) };
+    }
+  }
+
+  // If no color change in 60 min, look slightly ahead (up to 180 min) just to tell the user the exact upcoming shift time
+  let laterChange = null;
+  if (!firstChange) {
+    let prev = minutes[59];
+    for (let m = 61; m <= 180; m++) {
+      const dt = new Date(baseMs + m * 60000);
+      const ev = fastEvaluateCrystalMinute(dt, baseEval);
+      if (ev.tier.id !== baseEval.tier.id) {
+        laterChange = { offset: m, ...ev, reason: getChangeReason(prev, ev) };
+        break;
+      }
+      prev = ev;
+    }
+  }
+
+  // Build 60 clickable 1-minute segments
+  let segHTML = '';
+  for (let i = 0; i < minutes.length; i++) {
+    const item = minutes[i];
+    const isChangePt = firstChange && item.offset === firstChange.offset;
+    const tStr = formatTimeHM(item.dateObj);
+    segHTML += `<div class="future-seg ${isChangePt ? 'change-point' : ''}"
+      style="background:${item.tier.color};"
+      title="${tStr} — ${item.score}% (${item.tier.name.split('—')[0].trim()})"
+      onclick="previewCrystalOffset(${item.offset})"></div>`;
+  }
+  barEl.innerHTML = segHTML;
+
+  // Time ticks: Now, +15m, +30m, +45m, +60m
+  const tickOffsets = [0, 15, 30, 45, 60];
+  ticksEl.innerHTML = tickOffsets.map(off => {
+    const dt = new Date(baseMs + off * 60000);
+    const lbl = off === 0 ? `الآن (${formatTimeHM(dt)})` : formatTimeHM(dt);
+    return `<span>${lbl}</span>`;
+  }).join('');
+
+  // Render exact next-change banner
+  if (firstChange) {
+    const chTime = formatTimeHM(firstChange.dateObj);
+    const newTierShort = firstChange.tier.name.split('—')[0].trim();
+    const isUpgrade = firstChange.score > baseEval.score;
+    const arrow = isUpgrade ? '📈 تحسّن' : '📉 تراجع';
+    alertEl.style.borderRightColor = firstChange.tier.color;
+    alertEl.innerHTML = `⏳ في تمام الساعة <span style="color:var(--gold); font-size:0.94rem;">${chTime}</span> (بعد ${firstChange.offset} دقيقة) هيتغير الوضع (${arrow}) إلى <span style="color:${firstChange.tier.color};">${newTierShort} (${firstChange.score}%)</span>`;
+    subEl.textContent = `السبب الفلكي: ${firstChange.reason} • اضغط على أي جزء في الشريط لمعاينة الدقيقة`;
+    lastCrystalNextChangeText = `في تمام الساعة ${chTime} (بعد ${firstChange.offset} دقيقة) سيتغير الوضع إلى ${newTierShort} (${firstChange.score}%) — السبب: ${firstChange.reason}`;
+  } else {
+    const end60Time = formatTimeHM(new Date(baseMs + 60 * 60000));
+    const curTierShort = baseEval.tier.name.split('—')[0].trim();
+    alertEl.style.borderRightColor = baseEval.tier.color;
+    let extraTxt = laterChange
+      ? ` • وأقرب تغيّر قادم في تمام الساعة <span style="color:${laterChange.tier.color};">${formatTimeHM(laterChange.dateObj)}</span> إلى <strong>${laterChange.tier.name.split('—')[0].trim()} (${laterChange.score}%)</strong>`
+      : '';
+    alertEl.innerHTML = `✅ الوضع مستقر على <span style="color:${baseEval.tier.color};">${curTierShort}</span> طوال الساعة القادمة (حتى ${end60Time})${extraTxt}`;
+    subEl.textContent = `نطاق الطاقة خلال الـ 60 دقيقة القادمة: من ${minScore}% إلى ${maxScore}% • اضغط على الشريط للمعاينة`;
+    lastCrystalNextChangeText = `الوضع مستقر على ${curTierShort} طوال الساعة القادمة (حتى ${end60Time})` + (laterChange ? ` — أقرب تغير في ${formatTimeHM(laterChange.dateObj)} إلى ${laterChange.tier.name.split('—')[0].trim()} (${laterChange.score}%)` : '');
+  }
+}
+
+function previewCrystalOffset(offsetMins) {
+  if (!lastCrystalEval) return;
+  crystalLiveMode = false;
+  const targetDt = new Date(lastCrystalEval.dateObj.getTime() + offsetMins * 60000);
+  const dateStr = `${targetDt.getFullYear()}-${String(targetDt.getMonth()+1).padStart(2,'0')}-${String(targetDt.getDate()).padStart(2,'0')}`;
+  document.getElementById('crystal_date').value = dateStr;
+  const totalMins = targetDt.getHours() * 60 + targetDt.getMinutes();
+  document.getElementById('crystal_minute_slider').value = totalMins;
+  previewCrystalMinutes(totalMins);
+}
+
+function renderCrystalOrb(evalData) {
+  lastCrystalEval = evalData;
+  const orb = document.getElementById('crystal_orb');
+  const core = document.getElementById('crystal_core');
+  const base = document.getElementById('crystal_base');
+  if (!orb) return;
+
+  orb.style.setProperty('--orb-glow', evalData.tier.glow);
+  orb.style.borderColor = evalData.tier.color;
+  core.style.setProperty('--orb-color', evalData.tier.color);
+  base.style.setProperty('--orb-color', evalData.tier.color);
+
+  document.getElementById('crystal_score').textContent = `${evalData.score}%`;
+  document.getElementById('crystal_tier_name').textContent = evalData.tier.name.split('—')[0].trim();
+  document.getElementById('crystal_headline').textContent = evalData.tier.headline;
+  document.getElementById('crystal_headline').style.color = evalData.tier.color;
+  document.getElementById('crystal_action').textContent = evalData.tier.action;
+  document.getElementById('crystal_astro_tick').textContent =
+    `الطالع اللحظي: ${evalData.tLagnaName} (${evalData.tLagnaDeg}°) • ساعة: ${evalData.horaLord} • شوقاديا: ${evalData.chogKey}`;
+
+  const fmtPts = (n) => n > 0 ? `<span class="tag tag-pos">+${n}</span>` : n < 0 ? `<span class="tag tag-neg">${n}</span>` : `<span class="tag tag-neu">0</span>`;
+
+  renderCrystalFutureStrip(evalData);
+
+  document.getElementById('crystal_breakdown_box').innerHTML = `
+    <div class="report-block" style="border-right-color:${evalData.tier.color};">
+      <h4>🔬 ترجمة النقاط اللحظية لمرصد محل لامير (النقاط: ${evalData.score}/100)</h4>
+      <div style="font-size:0.83rem; line-height:1.85;">
+        <div>1. <strong>الساعة الكوكبية (Hora):</strong> كوكب <strong>${evalData.horaLord}</strong> ${fmtPts(evalData.horaPts)}</div>
+        <div>2. <strong>شوقاديا التجارة (Choghadiya):</strong> ${evalData.chogAr} ${fmtPts(evalData.chogPts)}</div>
+        <div>3. <strong>الطالع العابر اللحظي:</strong> ${evalData.tLagnaName} (البيت ${evalData.lagnaHouseFromNatal} من طالعك) ${fmtPts(evalData.lagnaPts)} • نبضة D9 (${evalData.d9SignName}) ${fmtPts(evalData.microPts)}</div>
+        <div>4. <strong>كواكب البيع والجمال:</strong> الزهرة (بيت ${evalData.veH}) • القمر (بيت ${evalData.moH}) • عطارد (بيت ${evalData.meH}) ${fmtPts(evalData.transitPts)}</div>
+        <div>5. <strong>المواقيت الحرجة:</strong> ${evalData.specialNote} ${fmtPts(evalData.specialPts)}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCrystal24hRadar(baseDate) {
+  const radarBox = document.getElementById('crystal_radar_24h');
+  if (!radarBox || !primaryChart) return;
+  const y = baseDate.getFullYear(), m = baseDate.getMonth(), d = baseDate.getDate();
+  const activeHr = baseDate.getHours();
+
+  lastCrystal24h = [];
+  let bestSlot = null;
+  let cellsHTML = '';
+
+  for (let hr = 0; hr < 24; hr++) {
+    const slotDate = new Date(y, m, d, hr, 30, 0);
+    const ev = evaluateCrystalMoment(slotDate);
+    lastCrystal24h.push({ hr, ...ev });
+    if (!bestSlot || ev.score > bestSlot.score) bestSlot = { hr, ...ev };
+
+    const hrLabel = hr === 0 ? '12 ص' : hr < 12 ? `${hr} ص` : hr === 12 ? '12 م' : `${hr - 12} م`;
+    cellsHTML += `
+      <div class="radar-cell ${hr === activeHr ? 'current-hr' : ''}" onclick="previewCrystalHour(${hr})">
+        <div class="rc-hr">${hrLabel}</div>
+        <div class="rc-dot" style="background:${ev.tier.color}; box-shadow:0 0 9px ${ev.tier.color};"></div>
+        <div class="rc-sc">${ev.score}%</div>
+      </div>
+    `;
+  }
+
+  radarBox.innerHTML = cellsHTML;
+  if (bestSlot) {
+    const bHr = bestSlot.hr === 0 ? '12 ص' : bestSlot.hr < 12 ? `${bestSlot.hr} ص` : bestSlot.hr === 12 ? '12 م' : `${bestSlot.hr - 12} م`;
+    document.getElementById('crystal_best_window').innerHTML =
+      `أقوى ساعة حسم اليوم: <strong style="color:${bestSlot.tier.color};">${bHr} (${bestSlot.score}%)</strong>`;
+  }
+}
+
+function updateCrystalLiveTick(recalcAstronomical = false) {
+  const clockEl = document.getElementById('crystal_clock');
+  if (!clockEl) return;
+  if (crystalLiveMode) {
+    const now = new Date();
+    clockEl.textContent = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    const mins = now.getHours() * 60 + now.getMinutes();
+    document.getElementById('crystal_minute_slider').value = mins;
+    document.getElementById('crystal_slider_lbl').textContent = 'الآن (بث مباشر)';
+    if (recalcAstronomical || now.getSeconds() === 0 || !lastCrystalEval) {
+      renderCrystalOrb(evaluateCrystalMoment(now));
+      if (recalcAstronomical || lastCrystal24h.length === 0) renderCrystal24hRadar(now);
+    }
+  }
+}
+
+function setCrystalLiveMode() {
+  crystalLiveMode = true;
+  const now = new Date();
+  document.getElementById('crystal_date').value = now.toISOString().slice(0, 10);
+  document.getElementById('crystal_mode_badge').textContent = '● مراقبة مباشرة LIVE';
+  document.getElementById('crystal_mode_badge').className = 'tag tag-pos';
+  document.getElementById('crystal_live_dot').style.background = '#10b981';
+  updateCrystalLiveTick(true);
+  showToast("🟢 البلورة السحرية تعمل الآن على البث الفلكي المباشر");
+}
+
+function onCrystalDateChange() {
+  crystalLiveMode = false;
+  const mins = +document.getElementById('crystal_minute_slider').value;
+  previewCrystalMinutes(mins);
+}
+
+function onCrystalSliderInput(mins) {
+  crystalLiveMode = false;
+  previewCrystalMinutes(+mins);
+}
+
+function previewCrystalHour(hr) {
+  crystalLiveMode = false;
+  const mins = hr * 60 + 30;
+  document.getElementById('crystal_minute_slider').value = mins;
+  previewCrystalMinutes(mins);
+}
+
+function previewCrystalMinutes(totalMins) {
+  const dateStr = document.getElementById('crystal_date').value || new Date().toISOString().slice(0, 10);
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const hr = Math.floor(totalMins / 60);
+  const mn = totalMins % 60;
+  crystalPreviewDate = new Date(y, m - 1, d, hr, mn, 0);
+
+  const timeTxt = crystalPreviewDate.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true });
+  document.getElementById('crystal_clock').textContent = `${dateStr} • ${timeTxt}`;
+  document.getElementById('crystal_slider_lbl').textContent = timeTxt;
+  document.getElementById('crystal_mode_badge').textContent = '⏱️ وضع المعاينة اليدوية';
+  document.getElementById('crystal_mode_badge').className = 'tag tag-neu';
+  document.getElementById('crystal_live_dot').style.background = '#38bdf8';
+
+  renderCrystalOrb(evaluateCrystalMoment(crystalPreviewDate));
+  renderCrystal24hRadar(crystalPreviewDate);
+}
+
+
+// ==================== TAB: FAMILY 4-QUADRANT CRYSTAL ENGINE ====================
+const FAMILY_CRYSTAL_DEFAULTS = [
+  { key: 'mina',   name: 'مينا',   role: 'أب',   y: 1985, m: 5, d: 21, h: 14, min: 0, cityIdx: 0 },
+  { key: 'sandra', name: 'ساندرا', role: 'أم',   y: 1991, m: 4, d: 28, h: 14, min: 0, cityIdx: 0 },
+  { key: 'heaven', name: 'هيفن',   role: 'ابنة', y: 2016, m: 6, d: 23, h: 14, min: 0, cityIdx: 0 },
+  { key: 'helen',  name: 'هيلين',  role: 'ابنة', y: 2023, m: 5, d: 1,  h: 14, min: 0, cityIdx: 0 }
+];
+
+const FAMILY_TIER_GUIDANCE = {
+  gold: {
+    short: 'ذهبي ساطع — ملك الأحداث',
+    advice: (n) => `👑 ${n} في قمة التألق والبهجة دلوقتي! استمدوا منه الحماس والتفاؤل، وممتاز يقود جو البيت أو ياخد خطوة حلوة.`
+  },
+  violet: {
+    short: 'بنفسجي — رائع جداً جداً',
+    advice: (n) => `💎 طاقة ${n} رائعة جداً ومشرقة! اطلبوا منه تدفق الطاقة الإيجابية واقعدوا معاه لتنعموا بروحه الحلوة وهدوئه.`
+  },
+  green: {
+    short: 'أخضر — طبيعي ومستقر',
+    advice: (n) => `🌿 وضع ${n} طبيعي ومستقر وهادي — مناسب جداً للتعامل العادي، الكلام اللطيف، والروتين اليومي.`
+  },
+  orange: {
+    short: 'برتقالي — احذر وحساسية',
+    advice: (n) => `⚠️ نخلينا حساسين ولطاف مع ${n} دلوقتي — فيه شوية توتر أو حساسية مؤقتة، بلاش عتاب أو ضغط مفاجئ.`
+  },
+  red: {
+    short: 'أحمر — مضغوط (نخفف عنه)',
+    advice: (n) => `🛑 ${n} مضغوط دلوقتي! نخلي بالنا منه ونخفف عنه الضغط والطلبات، ونحتويه بهدوء ونديله مساحة يرتاح.`
+  }
+};
+
+let fcLiveMode = true;
+let fcChartsCache = null;
+let lastFamilyCrystalState = null;
+
+function getFamilyCrystalCharts() {
+  if (fcChartsCache) return fcChartsCache;
+  fcChartsCache = FAMILY_CRYSTAL_DEFAULTS.map(def => {
+    // If user entered matching member in Tab 3 familyMembers, prefer their exact chart
+    const match = familyMembers.find(fm => fm.name.includes(def.name) || (def.key === 'helen' && fm.name.includes('هيلن')));
+    if (match) return { ...def, chart: match };
+    return { ...def, chart: computeSiderealChart(def.name, def.role, def.y, def.m, def.d, def.h, def.min, def.cityIdx, new Date()) };
+  });
+  return fcChartsCache;
+}
+
+function evaluatePersonLiveCrystal(personChart, liveChart, dateObj) {
+  const city = personChart.city;
+  const { sunrise, sunset } = getSunriseSunset(city, dateObj);
+  const nowMs = dateObj.getTime();
+  const srMs = sunrise.getTime(), ssMs = sunset.getTime();
+  const dayOfWeek = dateObj.getDay();
+  const dayLords = ["الشمس", "القمر", "المريخ", "عطارد", "المشتري", "الزهرة", "زحل"];
+  const todayLord = dayLords[dayOfWeek];
+  const startHoraIdx = HORA_ORDER.indexOf(todayLord);
+
+  let isDay = (nowMs >= srMs && nowMs < ssMs);
+  let horaLord = todayLord, inRahuKaal = false, inAbhijit = false;
+  if (isDay) {
+    const dayDur = Math.max(3600000, ssMs - srMs);
+    const horaIdx = Math.min(11, Math.max(0, Math.floor((nowMs - srMs) / (dayDur / 12))));
+    horaLord = HORA_ORDER[(startHoraIdx + horaIdx) % 7];
+    const rahuIdxMap = [7, 1, 6, 4, 5, 3, 2];
+    const rStart = srMs + rahuIdxMap[dayOfWeek] * (dayDur / 8);
+    inRahuKaal = (nowMs >= rStart && nowMs <= rStart + (dayDur / 8));
+    const midMs = srMs + dayDur / 2;
+    inAbhijit = (nowMs >= midMs - 24 * 60000 && nowMs <= midMs + 24 * 60000);
+  } else {
+    const prevDayIdx = nowMs < srMs ? (dayOfWeek + 6) % 7 : dayOfWeek;
+    const nightStart = nowMs >= ssMs ? ssMs : (ssMs - 86400000);
+    const nightEnd = nowMs >= ssMs ? (srMs + 86400000) : srMs;
+    const nightDur = Math.max(3600000, nightEnd - nightStart);
+    const nHoraIdx = Math.min(11, Math.max(0, Math.floor((nowMs - nightStart) / (nightDur / 12))));
+    horaLord = HORA_ORDER[(HORA_ORDER.indexOf(dayLords[prevDayIdx]) + 12 + nHoraIdx) % 7];
+  }
+
+  const natalMoonSign = personChart.planets[1].signIdx;
+  const natalMoonNak = personChart.planets[1].nakIdx;
+  const natalLagnaSign = personChart.lagnaSign;
+  const lagnaLord = SIGNS[natalLagnaSign].lord;
+
+  // 1. Live Moon house from person's natal Moon (Emotional state today)
+  const moonH = ((liveChart.planets[1].signIdx - natalMoonSign + 12) % 12) + 1;
+  const taraIdx = ((liveChart.planets[1].nakIdx - natalMoonNak + 27) % 27) % 9;
+  let moonPts = [1, 3, 6, 7, 10, 11].includes(moonH) ? 13 : ([4, 8, 12].includes(moonH) ? -15 : 2);
+  if ([1, 3, 5, 7, 8].includes(taraIdx)) moonPts += 6;
+  else if ([2, 4, 6].includes(taraIdx)) moonPts -= 7;
+
+  // 2. Live Transit Lagna & D9 relative to this person's Lagna & Moon (changes every ~13m - 2h!)
+  const tLagnaHouse = ((liveChart.lagnaSign - natalLagnaSign + 12) % 12) + 1;
+  let lagnaPts = [1, 2, 5, 7, 9, 10, 11].includes(tLagnaHouse) ? 12 : ([6, 8, 12].includes(tLagnaHouse) ? -14 : 3);
+  const tD9House = ((liveChart.vargas.D9.lagnaSign - natalMoonSign + 12) % 12) + 1;
+  let microPts = [1, 2, 5, 7, 9, 11].includes(tD9House) ? 7 : ([6, 8, 12].includes(tD9House) ? -8 : 1);
+
+  // 3. Hora Lord friendship with person's Lagna Lord
+  const rel = PLANET_REL[lagnaLord]?.[horaLord] ?? 0;
+  let horaPts = rel === 1 ? 10 : rel === -1 ? -9 : 3;
+  if (horaLord === "المشتري" || horaLord === "الزهرة") horaPts += 4;
+
+  // 4. Mars pressure & Venus/Jupiter support relative to person's Moon
+  const marsH = ((liveChart.planets[2].signIdx - natalMoonSign + 12) % 12) + 1;
+  const venusH = ((liveChart.planets[5].signIdx - natalMoonSign + 12) % 12) + 1;
+  const jupH = ((liveChart.planets[4].signIdx - natalMoonSign + 12) % 12) + 1;
+  let planetPts = 0;
+  if ([1, 4, 7, 8, 12].includes(marsH)) planetPts -= 7;
+  else if ([3, 6, 11].includes(marsH)) planetPts += 5;
+  if ([1, 2, 4, 5, 7, 9, 11].includes(venusH)) planetPts += 5;
+  if ([2, 5, 7, 9, 11].includes(jupH)) planetPts += 6;
+
+  // 5. Critical windows
+  let specialPts = inRahuKaal ? -12 : (inAbhijit ? 11 : 0);
+
+  const raw = 56 + moonPts + lagnaPts + microPts + horaPts + planetPts + specialPts;
+  const score = Math.max(15, Math.min(98, Math.round(raw)));
+  const tier = getCrystalTier(score);
+
+  return {
+    score, tier, moonH, taraName: TARA_NAMES[taraIdx], tLagnaHouse, horaLord, marsH, venusH,
+    inRahuKaal, inAbhijit
+  };
+}
+
+function renderFamilyCrystal(dateObj) {
+  const members = getFamilyCrystalCharts();
+  const y = dateObj.getFullYear(), m = dateObj.getMonth() + 1, d = dateObj.getDate();
+  const h = dateObj.getHours(), min = dateObj.getMinutes();
+  const liveChart = computeSiderealChart("FamLive", "transit", y, m, d, h, min, 0, dateObj);
+
+  const results = members.map(item => ({
+    ...item,
+    evalData: evaluatePersonLiveCrystal(item.chart, liveChart, dateObj)
+  }));
+
+  // Update SVG 4 quadrants
+  results.forEach((r, idx) => {
+    const pathEl = document.getElementById(`fc_path_${idx}`);
+    const pctEl = document.getElementById(`fc_pct_${idx}`);
+    if (pathEl) {
+      pathEl.setAttribute('fill', r.evalData.tier.color);
+      pathEl.style.filter = `drop-shadow(0 0 8px ${r.evalData.tier.color})`;
+    }
+    if (pctEl) pctEl.textContent = `${r.evalData.score}%`;
+  });
+
+  // Compute overall Family Harmony right now (average + penalty if anyone is stressed/red)
+  const avgScore = Math.round(results.reduce((s, r) => s + r.evalData.score, 0) / results.length);
+  const stressed = results.filter(r => r.evalData.tier.id === 'red' || r.evalData.tier.id === 'orange');
+  const radiant  = results.filter(r => r.evalData.tier.id === 'gold' || r.evalData.tier.id === 'violet');
+  const harmonyPct = Math.max(20, Math.min(98, avgScore - (results.some(r => r.evalData.tier.id === 'red') ? 5 : 0)));
+  const hubTier = getCrystalTier(harmonyPct);
+
+  const hub = document.getElementById('fc_center_hub');
+  if (hub) {
+    hub.style.borderColor = hubTier.color;
+    hub.style.setProperty('--fam-hub-glow', hubTier.glow);
+  }
+  const hubPctEl = document.getElementById('fc_harmony_pct');
+  if (hubPctEl) hubPctEl.textContent = `${harmonyPct}%`;
+
+  const astroInfo = document.getElementById('fc_astro_info');
+  if (astroInfo) {
+    astroInfo.textContent = `الطالع العابر: ${SIGNS[liveChart.lagnaSign].ar} • ساعة: ${results[0].evalData.horaLord}`;
+  }
+
+  // Build smart family emotional-weather banner
+  let bannerParts = [];
+  if (stressed.length > 0) {
+    const names = stressed.map(x => `<strong style="color:${x.evalData.tier.color};">${x.name}</strong>`).join(' و ');
+    bannerParts.push(`⚠️ خلي بالكم: ${names} ${stressed.length > 1 ? 'مضغوطين شوية دلوقتي — خففوا عنهم الضغط' : 'فيها شوية ضغط أو حساسية دلوقتي — خففوا الضغط واحتووا الموقف'}`);
+  }
+  if (radiant.length > 0) {
+    const rNames = radiant.map(x => `<strong style="color:${x.evalData.tier.color};">${x.name}</strong>`).join(' و ');
+    bannerParts.push(`✨ مصدر الطاقة الحلوة في البيت الآن: ${rNames} — استمدوا منهم البهجة وتدفق الطاقة الإيجابية`);
+  }
+  if (bannerParts.length === 0) {
+    bannerParts.push(`🌿 الجو العائلي كله طبيعي وهادي ومستقر دلوقتي — نسبة الانسجام ${harmonyPct}%`);
+  }
+
+  const bannerEl = document.getElementById('fc_summary_banner');
+  if (bannerEl) {
+    bannerEl.style.borderRightColor = hubTier.color;
+    bannerEl.innerHTML = bannerParts.join('<br>');
+  }
+
+  // Render 4 detailed member cards
+  const cardsEl = document.getElementById('fc_cards_grid');
+  if (cardsEl) {
+    cardsEl.innerHTML = results.map((r, idx) => {
+      const ev = r.evalData;
+      const g = FAMILY_TIER_GUIDANCE[ev.tier.id];
+      return `
+        <div class="fam-q-card" id="fc_card_${idx}" style="border-right-color:${ev.tier.color};">
+          <div class="fam-q-head">
+            <div class="fam-q-name">
+              <span class="fam-q-dot" style="background:${ev.tier.color}; box-shadow:0 0 8px ${ev.tier.color};"></span>
+              ${r.name} <span class="tag tag-neu">${r.role}</span>
+            </div>
+            <div class="fam-q-score" style="color:${ev.tier.color};">${ev.score}%</div>
+          </div>
+          <div style="font-size:0.75rem; font-weight:700; color:${ev.tier.color}; margin-bottom:4px;">${g.short}</div>
+          <div class="fam-q-advice">${g.advice(r.name)}</div>
+          <div class="fam-q-meta">القمر (بيت ${ev.moonH} • ${ev.taraName}) • الطالع العابر (بيت ${ev.tLagnaHouse}) • المريخ (بيت ${ev.marsH})</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  lastFamilyCrystalState = { dateObj, harmonyPct, hubTier, results, summaryText: bannerEl ? bannerEl.innerText : '' };
+}
+
+function focusFamilyQuad(idx) {
+  document.querySelectorAll('.fam-q-card').forEach(c => c.classList.remove('highlight-card'));
+  const card = document.getElementById(`fc_card_${idx}`);
+  if (card) {
+    card.classList.add('highlight-card');
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function updateFamilyCrystalTick(forceRecalc = false) {
+  const clockEl = document.getElementById('fc_clock');
+  if (!clockEl) return;
+  if (fcLiveMode) {
+    const now = new Date();
+    clockEl.textContent = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    document.getElementById('fc_minute_slider').value = now.getHours() * 60 + now.getMinutes();
+    document.getElementById('fc_slider_lbl').textContent = 'الآن (بث مباشر)';
+    if (forceRecalc || now.getSeconds() === 0 || !lastFamilyCrystalState) {
+      renderFamilyCrystal(now);
+    }
+  }
+}
+
+function setFamilyCrystalLive() {
+  fcLiveMode = true;
+  const now = new Date();
+  document.getElementById('fc_date').value = now.toISOString().slice(0, 10);
+  document.getElementById('fc_mode_badge').textContent = '● مراقبة عائلية LIVE';
+  document.getElementById('fc_mode_badge').className = 'tag tag-pos';
+  document.getElementById('fc_live_dot').style.background = '#10b981';
+  updateFamilyCrystalTick(true);
+  showToast("🟢 البلورة العائلية تعمل الآن على البث المباشر");
+}
+
+function onFamilyCrystalDateChange() {
+  fcLiveMode = false;
+  previewFamilyCrystalMinutes(+document.getElementById('fc_minute_slider').value);
+}
+
+function onFamilyCrystalSlider(mins) {
+  fcLiveMode = false;
+  previewFamilyCrystalMinutes(+mins);
+}
+
+function previewFamilyCrystalMinutes(totalMins) {
+  const dateStr = document.getElementById('fc_date').value || new Date().toISOString().slice(0, 10);
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(y, m - 1, d, Math.floor(totalMins / 60), totalMins % 60, 0);
+  const timeTxt = dt.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true });
+  document.getElementById('fc_clock').textContent = `${dateStr} • ${timeTxt}`;
+  document.getElementById('fc_slider_lbl').textContent = timeTxt;
+  document.getElementById('fc_mode_badge').textContent = '⏱️ معاينة وقت محدد';
+  document.getElementById('fc_mode_badge').className = 'tag tag-neu';
+  document.getElementById('fc_live_dot').style.background = '#38bdf8';
+  renderFamilyCrystal(dt);
+}
+
+function startCrystalDaemon() {
+  if (crystalInterval) clearInterval(crystalInterval);
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const cDate = document.getElementById('crystal_date');
+  if (cDate && !cDate.value) cDate.value = todayStr;
+  const fcDate = document.getElementById('fc_date');
+  if (fcDate && !fcDate.value) fcDate.value = todayStr;
+  updateCrystalLiveTick(true);
+  updateFamilyCrystalTick(true);
+  crystalInterval = setInterval(() => {
+    updateCrystalLiveTick(false);
+    updateFamilyCrystalTick(false);
+  }, 1000);
+}
+
+// ==================== TAB 5: COSMIC COMPASS ====================
+function getSunriseSunset(city, dateObj) {
+  const baseDay = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate(), 0, 0, 0);
+  if (typeof Astronomy !== 'undefined') {
+    try {
+      const obs = new Astronomy.Observer(city.lat, city.lon, 0);
+      const sr = Astronomy.SearchRiseSet(Astronomy.Body.Sun, obs, +1, baseDay, 1);
+      const ss = Astronomy.SearchRiseSet(Astronomy.Body.Sun, obs, -1, baseDay, 1);
+      if (sr && ss) return { sunrise: sr.date, sunset: ss.date };
+    } catch (e) {}
+  }
+  return {
+    sunrise: new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate(), 6, 0, 0),
+    sunset: new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate(), 18, 0, 0)
+  };
+}
+
+function renderCompass() {
+  if (!primaryChart) return;
+  const now = new Date();
+  const city = primaryChart.city;
+  const { sunrise, sunset } = getSunriseSunset(city, now);
+  const dayDurMs = sunset.getTime() - sunrise.getTime();
+  const eighthMs = dayDurMs / 8;
+
+  const dayOfWeek = now.getDay();
+  const dayLords = ["الشمس", "القمر", "المريخ", "عطارد", "المشتري", "الزهرة", "زحل"];
+  const todayLord = dayLords[dayOfWeek];
+
+  const rahuIdxMap = [7, 1, 6, 4, 5, 3, 2];
+  const rahuStart = new Date(sunrise.getTime() + rahuIdxMap[dayOfWeek] * eighthMs);
+  const rahuEnd = new Date(rahuStart.getTime() + eighthMs);
+
+  const middayMs = sunrise.getTime() + dayDurMs / 2;
+  const abhijitStart = new Date(middayMs - 24 * 60000);
+  const abhijitEnd = new Date(middayMs + 24 * 60000);
+
+  const startHoraIdx = HORA_ORDER.indexOf(todayLord);
+  const horaMs = dayDurMs / 12;
+  let currentHoraLord = todayLord;
+  let horaRows = '';
+
+  for (let h = 0; h < 12; h++) {
+    const hStart = new Date(sunrise.getTime() + h * horaMs);
+    const hEnd = new Date(hStart.getTime() + horaMs);
+    const lord = HORA_ORDER[(startHoraIdx + h) % 7];
+    const isNow = now >= hStart && now < hEnd;
+    if (isNow) currentHoraLord = lord;
+    horaRows += `<tr style="${isNow ? 'background:rgba(245,185,66,0.16);' : ''}">
+      <td>${isNow ? '🟢 ' : ''}الساعة ${h + 1}</td>
+      <td>${formatTimeHM(hStart)} - ${formatTimeHM(hEnd)}</td>
+      <td><strong>${lord}</strong></td>
+      <td>${HORA_NOTES[lord]}</td>
+    </tr>`;
+  }
+
+  document.getElementById('compass-output').innerHTML = `
+    <div class="grid-3" style="margin-bottom:12px;">
+      <div class="stat-box"><div class="stat-lbl">الشروق / الغروب (${city.name.split('،')[0]})</div><div class="stat-val">${formatTimeHM(sunrise)} / ${formatTimeHM(sunset)}</div></div>
+      <div class="stat-box"><div class="stat-lbl">الساعة الكوكبية الآن (Hora)</div><div class="stat-val">${currentHoraLord}</div></div>
+      <div class="stat-box"><div class="stat-lbl">حاكم اليوم (Vara)</div><div class="stat-val">${todayLord}</div></div>
+    </div>
+    <div class="report-block">
+      <h4>✨ النافذة الذهبية اليوم (Abhijit Muhurta): ${formatTimeHM(abhijitStart)} — ${formatTimeHM(abhijitEnd)}</h4>
+      <p style="margin:4px 0 0;">أقوى نافذة نهارية للبدء في القرارات المهمة، التواصل المؤثر، أو إطلاق المبادرات الجديدة.</p>
+    </div>
+    <div class="report-block" style="border-right-color: var(--rose);">
+      <h4>⚠️ فترة راهو كال الدقيقة اليوم (Rahu Kaal): ${formatTimeHM(rahuStart)} — ${formatTimeHM(rahuEnd)}</h4>
+      <p style="margin:4px 0 0;">يُنصح بتجنب توقيع العقود الجديدة أو بدء المشاريع الكبرى خلال هذه الفترة.</p>
+    </div>
+    <div class="table-wrap" style="margin-top:10px;">
+      <table>
+        <thead><tr><th>الساعة</th><th>الوقت</th><th>الكوكب الحاكم</th><th>التوجيه العملي</th></tr></thead>
+        <tbody>${horaRows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ==================== TAB 6: SMART TEXT & REAL PDF EXPORT ====================
+function formatChartCompact(c) {
+  if (!c) return "غير محسوب";
+  const pList = c.planets.map(p => `${p.name}: ${p.signName} (${p.degInSign}° - بيت ${p.house} - ${p.nakName.split(' ')[0]} ربع ${p.pada} - ${p.dignity}${p.retro ? ' - متراجع' : ''}${p.isCombust ? ' - محترق' : ''}${p.isVargottama ? ' - فارغوتاما' : ''})`).join('\n  ');
+  const d9List = c.vargas.D9.planets.map(p => `${p.name}: بيت ${p.house} (${SIGNS[p.signIdx].ar})`).join(' | ');
+  const d10List = c.vargas.D10.planets.map(p => `${p.name}: بيت ${p.house} (${SIGNS[p.signIdx].ar})`).join(' | ');
+  const yList = c.yogas.map(y => `${y.title}`).join(' | ');
+  const dm = c.matrix32.ind05_activeDasha;
+  return `الاسم: ${c.name} | الصفة: ${ROLE_LABELS[c.role] || c.role}
+تاريخ الميلاد: ${c.matrix32.meta.birth} | المدينة: ${c.city.name}
+الطالع (D1): ${SIGNS[c.lagnaSign].ar} (${(c.lagnaSid % 30).toFixed(2)}°) | القمر (Rashi): ${c.planets[1].signName}
+الداشا الحالية: ${dm.maha} (${dm.mahaEnd}) / ${dm.antar} (${dm.antarEnd}) / ${dm.prat} (${dm.pratEnd})
+الكواكب في D1:
+  ${pList}
+خريطة الزواج (D9 - طالع ${SIGNS[c.vargas.D9.lagnaSign].ar}): ${d9List}
+خريطة العمل (D10 - طالع ${SIGNS[c.vargas.D10.lagnaSign].ar}): ${d10List}
+اليوغا والدوشا: ${yList}`;
+}
+
+function buildSmartPacket(mode) {
+  if (!primaryChart) runPrimaryAnalysis();
+  if (mode === 'synastry' && !partnerChart) runSynastryAnalysis();
+  const todayStr = document.getElementById('tm_date').value || new Date().toISOString().slice(0, 10);
+  let out = `=== حزمة بيانات التنجيم الفيدي الدقيقة v2.5 (نظام لاهيري النجمي) ===\nتاريخ الفحص: ${todayStr}\n\n`;
+
+  if (mode === 'individual' || mode === 'full') {
+    out += `【1. بيانات الفرد الأساسي】\n${formatChartCompact(primaryChart)}\n\n`;
+    const tmText = document.getElementById('tm-daily-box').innerText + "\n" + document.getElementById('tm-future-box').innerText + "\n" + document.getElementById('tm-past-box').innerText;
+    out += `【مخرجات آلة الزمن والعبور】\n${tmText}\n\n`;
+  }
+  if (mode === 'synastry' || mode === 'full') {
+    const synBox = document.getElementById('syn_live_report').innerText;
+    const ashBox = document.getElementById('syn_ashtakoot_table').innerText;
+    if (synBox) out += `【2. بيانات الشريكين والتوافق】\n${synBox}\n\n${ashBox}\n\n${document.getElementById('syn_year_forecast').innerText}\n\n`;
+  }
+  if (mode === 'family' || mode === 'full') {
+    if (familyMembers.length > 0) {
+      out += `【3. مصفوفة الأسرة (${familyMembers.length} أفراد)】\n`;
+      familyMembers.forEach((m, idx) => { out += `--- فرد (${idx + 1}) ---\n${formatChartCompact(m)}\n\n`; });
+    }
+  }
+  if ((mode === 'crystal' || mode === 'full') && lastCrystalEval) {
+    const ce = lastCrystalEval;
+    const peakHrs = lastCrystal24h.filter(x => x.score >= 70).map(x => `${x.hr}:00 (${x.score}% - ${x.tier.name.split('—')[0].trim()})`).join(' | ') || 'لا توجد ذروة فوق 70%';
+    const lowHrs  = lastCrystal24h.filter(x => x.score < 50).map(x => `${x.hr}:00 (${x.score}% - ${x.tier.name.split('—')[0].trim()})`).join(' | ') || 'لا توجد ساعات حذر';
+    out += `【البلورة السحرية — مرصد محل لامير (La Mer) 24 ساعة】\n`;
+    out += `الوقت المرصود: ${ce.dateObj.toLocaleString('ar-EG')} | النتيجة اللحظية: ${ce.score}% (${ce.tier.name})\n`;
+    out += `التوجيه لمحل لامير: ${ce.tier.action}\n`;
+    if (lastCrystalNextChangeText) out += `استشراف الساعة القادمة (60 دقيقة): ${lastCrystalNextChangeText}\n`;
+    out += `العوامل اللحظية: الساعة الكوكبية (${ce.horaLord}) | شوقاديا (${ce.chogKey}) | الطالع العابر (${ce.tLagnaName} ${ce.tLagnaDeg}°) | ${ce.specialNote}\n`;
+    out += `أفضل ساعات الحسم والبيع اليوم: ${peakHrs}\n`;
+    out += `ساعات الحذر والكساد اليوم: ${lowHrs}\n\n`;
+  }
+  if ((mode === 'family_crystal' || mode === 'full') && lastFamilyCrystalState) {
+    const fc = lastFamilyCrystalState;
+    out += `【البلورة العائلية اللحظية (4 أرباع) — نسبة انسجام البيت الآن: ${fc.harmonyPct}%】\n`;
+    out += `الوقت المرصود: ${fc.dateObj.toLocaleString('ar-EG')}\n`;
+    out += `توجيه البيت اللحظي: ${fc.summaryText}\n`;
+    fc.results.forEach(r => {
+      const g = FAMILY_TIER_GUIDANCE[r.evalData.tier.id];
+      out += `  • ${r.name} (${r.role}): ${r.evalData.score}% (${g.short}) — ${g.advice(r.name)}\n`;
+    });
+    out += `\n`;
+  }
+  const palmText = document.getElementById('palm-report-output').innerText;
+  if (palmText && mode === 'full') out += `【4. ملاحظات قراءة الكف】\n${palmText}\n\n`;
+
+  out += `----------------------------------------\n${AI_EGYPTIAN_FOOTER}`;
+  document.getElementById('export_textarea').value = out;
+  return out;
+}
+
+async function copyMatrixText() {
+  const ta = document.getElementById('export_textarea');
+  const text = ta.value || buildSmartPacket('full');
+  const ok = await reliableCopy(text);
+  if (ok) showToast("✅ تم نسخ التقرير بنجاح!");
+  else showToast("⚠️ تعذر النسخ التلقائي — استخدم زر تصدير PDF أو TXT", true);
+}
+
+async function quickCopyFromTab(mode) {
+  const text = buildSmartPacket(mode);
+  const ok = await reliableCopy(text);
+  if (ok) showToast("✅ تم نسخ التقرير بنجاح!");
+  else showToast("⚠️ تعذر النسخ في هذا المتصفح — اضغط تصدير PDF", true);
+}
+
+function downloadTxtReport() {
+  const ta = document.getElementById('export_textarea');
+  const text = ta.value || buildSmartPacket('full');
+  const blob = new Blob(["\uFEFF" + text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Jyotish_${primaryChart ? primaryChart.name : 'Report'}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("💾 تم تحميل الملف النصي بنجاح");
+}
+
+function buildPDFInnerHTML(mode) {
+  if (!primaryChart) runPrimaryAnalysis();
+  if (mode === 'synastry' && !partnerChart) runSynastryAnalysis();
+  const p = primaryChart;
+  const todayStr = document.getElementById('tm_date').value || new Date().toISOString().slice(0, 10);
+
+  let sections = '';
+
+  if (mode === 'individual' || mode === 'full') {
+    const dm = p.matrix32.ind05_activeDasha;
+    sections += `
+      <div style="margin-bottom:16px;">
+        <h2 style="color:#1e3a8a; border-bottom:2px solid #cbd5e1; padding-bottom:4px; font-size:15px;">1. التحليل الفردي (${p.name})</h2>
+        <p style="font-size:12px; margin:6px 0;">
+          <strong>تاريخ الميلاد:</strong> ${p.matrix32.meta.birth} | <strong>المدينة:</strong> ${p.city.name}<br>
+          <strong>الطالع (D1):</strong> ${SIGNS[p.lagnaSign].ar} (${(p.lagnaSid % 30).toFixed(2)}°) | <strong>القمر (Rashi):</strong> ${p.planets[1].signName} (${p.planets[1].nakName})<br>
+          <strong>الداشا النشطة:</strong> ${dm.maha} (${dm.mahaEnd}) / ${dm.antar} (${dm.antarEnd}) / ${dm.prat} (${dm.pratEnd})
+        </p>
+        <table style="width:100%; border-collapse:collapse; font-size:11px; margin-top:8px;">
+          <thead>
+            <tr style="background:#e2e8f0; color:#0f172a;">
+              <th style="border:1px solid #cbd5e1; padding:5px;">الكوكب</th>
+              <th style="border:1px solid #cbd5e1; padding:5px;">البرج</th>
+              <th style="border:1px solid #cbd5e1; padding:5px;">الدرجة</th>
+              <th style="border:1px solid #cbd5e1; padding:5px;">البيت</th>
+              <th style="border:1px solid #cbd5e1; padding:5px;">النكشاترا</th>
+              <th style="border:1px solid #cbd5e1; padding:5px;">الحالة</th>
+              <th style="border:1px solid #cbd5e1; padding:5px;">القوة</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${p.planets.map(x => `
+              <tr>
+                <td style="border:1px solid #cbd5e1; padding:4px;"><strong>${x.name}</strong>${x.retro ? ' (تراجع)' : ''}${x.isCombust ? ' (محترق)' : ''}${x.isVargottama ? ' (فارغوتاما)' : ''}</td>
+                <td style="border:1px solid #cbd5e1; padding:4px;">${x.signName}</td>
+                <td style="border:1px solid #cbd5e1; padding:4px;">${x.degInSign}°</td>
+                <td style="border:1px solid #cbd5e1; padding:4px;">البيت ${x.house}</td>
+                <td style="border:1px solid #cbd5e1; padding:4px;">${x.nakName.split(' ')[0]} (${x.pada})</td>
+                <td style="border:1px solid #cbd5e1; padding:4px;">${x.dignity}</td>
+                <td style="border:1px solid #cbd5e1; padding:4px;">${x.strengthScore}%</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+        <p style="font-size:11px; margin:8px 0;"><strong>خريطة الزواج (D9 - طالع ${SIGNS[p.vargas.D9.lagnaSign].ar}):</strong> ${p.vargas.D9.planets.map(x => `${x.name} (بيت ${x.house})`).join(' • ')}</p>
+        <p style="font-size:11px; margin:4px 0;"><strong>خريطة العمل (D10 - طالع ${SIGNS[p.vargas.D10.lagnaSign].ar}):</strong> ${p.vargas.D10.planets.map(x => `${x.name} (بيت ${x.house})`).join(' • ')}</p>
+        <div style="background:#f8fafc; border-right:3px solid #d97706; padding:8px; margin-top:8px; font-size:11.5px;">
+          <strong>اليوغا والدوشا:</strong><br>
+          ${p.yogas.map(y => `• <strong>${y.title}:</strong> ${y.desc}`).join('<br>')}
+        </div>
+        <div style="background:#f8fafc; border-right:3px solid #0284c7; padding:8px; margin-top:8px; font-size:11.5px; white-space:pre-line;">
+          <strong>آلة الزمن والعبور (${todayStr}):</strong><br>
+          ${document.getElementById('tm-daily-box').innerText}
+          ${document.getElementById('tm-future-box').innerText}
+        </div>
+      </div>
+    `;
+  }
+
+  if ((mode === 'synastry' || mode === 'full') && partnerChart && lastSynastryData) {
+    const s = lastSynastryData;
+    sections += `
+      <div style="margin-bottom:16px; page-break-inside:avoid;">
+        <h2 style="color:#be123c; border-bottom:2px solid #fecdd3; padding-bottom:4px; font-size:15px;">2. تحليل الشريكين (${p.name} ↔ ${partnerChart.name})</h2>
+        <p style="font-size:12px; margin:6px 0;">
+          <strong>تاريخ التقييم:</strong> ${s.evalDateStr} | <strong>مجموع Ashtakoot:</strong> ${s.guna.total} / 36 (${s.pctGuna}%) | <strong>تطابق D9:</strong> ${s.d9Score} | <strong>مؤشر اليوم (5 كواكب):</strong> ${s.todayScore}%
+        </p>
+        <p style="font-size:11.5px; background:#fff1f2; padding:8px; border-right:3px solid #be123c;">
+          ${s.dailyAdvice}<br>
+          الزهرة (بيت ${s.veH1}/${s.veH2}) • القمر (بيت ${s.moH1}/${s.moH2}) • المريخ (بيت ${s.maH1}/${s.maH2}) • المشتري (بيت ${s.juH1}/${s.juH2})
+        </p>
+        <table style="width:100%; border-collapse:collapse; font-size:11px; margin-top:8px;">
+          <thead>
+            <tr style="background:#ffe4e6; color:#881337;">
+              <th style="border:1px solid #fecdd3; padding:5px;">المعيار</th>
+              <th style="border:1px solid #fecdd3; padding:5px;">النقاط</th>
+              <th style="border:1px solid #fecdd3; padding:5px;">التفاصيل الفلكية</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${s.guna.breakdown.map(b => `
+              <tr>
+                <td style="border:1px solid #fecdd3; padding:4px;"><strong>${b.ar}</strong></td>
+                <td style="border:1px solid #fecdd3; padding:4px;">${b.pts} / ${b.max}</td>
+                <td style="border:1px solid #fecdd3; padding:4px;">${b.note}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  if ((mode === 'family' || mode === 'full') && familyMembers.length > 0) {
+    let pairsText = '';
+    for (let i = 0; i < familyMembers.length; i++) {
+      for (let j = i + 1; j < familyMembers.length; j++) {
+        const a = familyMembers[i], b = familyMembers[j];
+        const g = calculateAshtakoot(a, b);
+        pairsText += `• <strong>${a.name} ↔ ${b.name}:</strong> ${g.total}/36 (${Math.round((g.total/36)*100)}%) — Gana ${g.ganaPts}/6 • Nadi ${g.nadiPts}/8 • Maitri ${g.maitriPts}/5<br>`;
+      }
+    }
+    sections += `
+      <div style="margin-bottom:16px; page-break-inside:avoid;">
+        <h2 style="color:#047857; border-bottom:2px solid #a7f3d0; padding-bottom:4px; font-size:15px;">3. مصفوفة الأسرة (${familyMembers.length} أفراد)</h2>
+        <table style="width:100%; border-collapse:collapse; font-size:11px; margin-top:6px;">
+          <thead>
+            <tr style="background:#d1fae5; color:#064e3b;">
+              <th style="border:1px solid #a7f3d0; padding:5px;">الاسم</th>
+              <th style="border:1px solid #a7f3d0; padding:5px;">الصفة</th>
+              <th style="border:1px solid #a7f3d0; padding:5px;">الطالع</th>
+              <th style="border:1px solid #a7f3d0; padding:5px;">القمر</th>
+              <th style="border:1px solid #a7f3d0; padding:5px;">الداشا الحالية</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${familyMembers.map(m => `
+              <tr>
+                <td style="border:1px solid #a7f3d0; padding:4px;"><strong>${m.name}</strong></td>
+                <td style="border:1px solid #a7f3d0; padding:4px;">${ROLE_LABELS[m.role]}</td>
+                <td style="border:1px solid #a7f3d0; padding:4px;">${SIGNS[m.lagnaSign].ar}</td>
+                <td style="border:1px solid #a7f3d0; padding:4px;">${m.planets[1].signName}</td>
+                <td style="border:1px solid #a7f3d0; padding:4px;">${m.activeMaha.lord} / ${m.activeAntar.lord}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+        <div style="background:#ecfdf5; padding:8px; margin-top:8px; font-size:11px; border-right:3px solid #047857;">
+          <strong>التوافقات الثنائية داخل الأسرة:</strong><br>${pairsText}
+        </div>
+      </div>
+    `;
+  }
+
+  if ((mode === 'crystal' || mode === 'full') && lastCrystalEval) {
+    const ce = lastCrystalEval;
+    sections += `
+      <div style="margin-bottom:16px; page-break-inside:avoid;">
+        <h2 style="color:#7e22ce; border-bottom:2px solid #e9d5ff; padding-bottom:4px; font-size:15px;">🔮 البلورة السحرية — مرصد محل لامير (La Mer) 24 ساعة</h2>
+        <div style="background:#faf5ff; border-right:4px solid ${ce.tier.color}; padding:10px; margin:8px 0; font-size:12px;">
+          <strong>الحالة اللحظية (${ce.dateObj.toLocaleString('ar-EG')}):</strong> ${ce.score}% — <strong>${ce.tier.name}</strong><br>
+          <strong>التوجيه العملي:</strong> ${ce.tier.action}<br>
+          <strong>استشراف الساعة القادمة:</strong> ${lastCrystalNextChangeText || '-'}<br>
+          <strong>العوامل:</strong> ساعة ${ce.horaLord} • شوقاديا ${ce.chogKey} • الطالع العابر ${ce.tLagnaName} (${ce.tLagnaDeg}°) • ${ce.specialNote}
+        </div>
+        <table style="width:100%; border-collapse:collapse; font-size:10.5px; margin-top:6px;">
+          <thead>
+            <tr style="background:#f3e8ff; color:#581c87;">
+              <th style="border:1px solid #e9d5ff; padding:4px;">الساعة</th>
+              <th style="border:1px solid #e9d5ff; padding:4px;">النسبة</th>
+              <th style="border:1px solid #e9d5ff; padding:4px;">لون البلورة</th>
+              <th style="border:1px solid #e9d5ff; padding:4px;">الساعة الكوكبية / شوقاديا</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${lastCrystal24h.map(x => `
+              <tr>
+                <td style="border:1px solid #e9d5ff; padding:3px;">${x.hr}:00</td>
+                <td style="border:1px solid #e9d5ff; padding:3px;"><strong>${x.score}%</strong></td>
+                <td style="border:1px solid #e9d5ff; padding:3px; color:${x.tier.id === 'gold' ? '#b45309' : x.tier.color}; font-weight:bold;">${x.tier.name.split('—')[0]}</td>
+                <td style="border:1px solid #e9d5ff; padding:3px;">${x.horaLord} / ${x.chogKey}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  if ((mode === 'family_crystal' || mode === 'full') && lastFamilyCrystalState) {
+    const fc = lastFamilyCrystalState;
+    sections += `
+      <div style="margin-bottom:16px; page-break-inside:avoid;">
+        <h2 style="color:#0369a1; border-bottom:2px solid #bae6fd; padding-bottom:4px; font-size:15px;">💠 البلورة العائلية اللحظية (مينا • ساندرا • هيفن • هيلين)</h2>
+        <p style="font-size:12px; margin:6px 0;"><strong>الوقت:</strong> ${fc.dateObj.toLocaleString('ar-EG')} | <strong>نسبة الانسجام العائلي الآن:</strong> ${fc.harmonyPct}%</p>
+        <div style="background:#f0f9ff; border-right:4px solid #0284c7; padding:8px; margin:6px 0; font-size:11.5px; white-space:pre-line;">${fc.summaryText}</div>
+        <table style="width:100%; border-collapse:collapse; font-size:11px; margin-top:6px;">
+          <thead>
+            <tr style="background:#e0f2fe; color:#0c4a6e;">
+              <th style="border:1px solid #bae6fd; padding:5px;">الفرد</th>
+              <th style="border:1px solid #bae6fd; padding:5px;">النسبة</th>
+              <th style="border:1px solid #bae6fd; padding:5px;">اللون والحالة</th>
+              <th style="border:1px solid #bae6fd; padding:5px;">توجيه التعامل اللحظي</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${fc.results.map(r => {
+              const g = FAMILY_TIER_GUIDANCE[r.evalData.tier.id];
+              return `<tr>
+                <td style="border:1px solid #bae6fd; padding:4px;"><strong>${r.name}</strong> (${r.role})</td>
+                <td style="border:1px solid #bae6fd; padding:4px;"><strong>${r.evalData.score}%</strong></td>
+                <td style="border:1px solid #bae6fd; padding:4px; color:${r.evalData.tier.id === 'gold' ? '#b45309' : r.evalData.tier.color}; font-weight:bold;">${g.short}</td>
+                <td style="border:1px solid #bae6fd; padding:4px;">${g.advice(r.name)}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  return `
+    <div dir="rtl" style="font-family:Tahoma, 'Segoe UI', Arial, sans-serif; color:#0f172a; background:#ffffff; padding:18px; line-height:1.6;">
+      <div style="text-align:center; border-bottom:3px solid #d97706; padding-bottom:10px; margin-bottom:14px;">
+        <h1 style="margin:0; font-size:18px; color:#1e3a8a;">التقرير الفلكي الفيدي الشامل (Lahiri Nirayana)</h1>
+        <div style="font-size:11px; color:#475569; margin-top:4px;">تاريخ الإصدار: ${todayStr} • Jyotish Master Suite v2.5</div>
+      </div>
+      ${sections}
+      <div style="margin-top:20px; padding:12px 14px; background:#fef3c7; border:2px solid #d97706; border-radius:8px; text-align:center; font-size:13.5px; font-weight:bold; color:#78350f;">
+        ${AI_EGYPTIAN_FOOTER}
+      </div>
+    </div>
+  `;
+}
+
+function exportPDFReport(mode = 'full') {
+  if (!primaryChart) runPrimaryAnalysis();
+  if (mode === 'synastry' && !partnerChart) runSynastryAnalysis();
+  if (mode === 'family' && familyMembers.length < 2) {
+    showToast("أضف فردين على الأقل في تاب الأسرة أولاً", true);
+    return;
+  }
+
+  const modeNames = { individual: 'Individual', synastry: 'Synastry', family: 'Family', crystal: 'LaMer_Crystal', family_crystal: 'Family_Crystal', full: 'Full' };
+  const fileName = `Jyotish_${modeNames[mode] || 'Report'}_${primaryChart.name.replace(/\s+/g, '_')}.pdf`;
+  const innerHTML = buildPDFInnerHTML(mode);
+
+  if (typeof html2pdf !== 'undefined') {
+    showToast("⏳ جاري إنشاء ملف PDF...");
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = innerHTML;
+    const opt = {
+      margin: [8, 8, 8, 8],
+      filename: fileName,
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true, logging: false },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+    };
+    html2pdf().set(opt).from(wrapper).save().then(() => {
+      showToast("✅ تم تصدير وحفظ ملف PDF بنجاح!");
+    }).catch(() => {
+      fallbackPrintPDF(innerHTML, fileName);
+    });
+  } else {
+    fallbackPrintPDF(innerHTML, fileName);
+  }
+}
+
+function fallbackPrintPDF(innerHTML, title) {
+  const win = window.open('', '_blank');
+  if (!win) {
+    showToast("⚠️ المتصفح منع النافذة المنبثقة — اسمح بها لحفظ PDF", true);
+    return;
+  }
+  win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${title}</title></head><body style="margin:0;">${innerHTML}<script>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+  win.document.close();
+  showToast("📄 اختر (حفظ كـ PDF) من نافذة الطباعة");
+}
+
+window.onload = initApp;
+</script>
+</body>
+</html>
