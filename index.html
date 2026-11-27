@@ -423,10 +423,75 @@
   .fam-q-advice { font-size: 0.82rem; line-height: 1.6; color: var(--text); margin: 4px 0; }
   .fam-q-meta { font-size: 0.72rem; color: var(--muted); margin-top: 5px; }
 
+
+  /* === Floating Crystal Orb & Change Alert === */
+  #floating-crystal-orb {
+    position: fixed;
+    bottom: 22px;
+    left: 18px;
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.45) 0%, var(--f-orb-color, #10b981) 52%, #070913 100%);
+    border: 2px solid var(--f-orb-color, #10b981);
+    box-shadow: 0 0 24px var(--f-orb-glow, rgba(16,185,129,0.7)), inset 0 0 14px rgba(255,255,255,0.35);
+    z-index: 990;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 900;
+    text-shadow: 0 1px 6px #000;
+    animation: corePulse 2.4s ease-in-out infinite;
+    transition: all 0.5s ease;
+    user-select: none;
+  }
+  #floating-crystal-orb:hover { transform: scale(1.08); }
+  #floating-crystal-orb .f-orb-pct { font-size: 0.92rem; line-height: 1; }
+  #floating-crystal-orb .f-orb-lbl { font-size: 0.58rem; opacity: 0.92; margin-top: 2px; }
+
+  #crystal-change-alert {
+    position: fixed;
+    top: -160px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(92vw, 460px);
+    background: rgba(11, 15, 31, 0.96);
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    padding: 13px 16px;
+    z-index: 1000;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.75), 0 0 25px var(--alert-glow, rgba(245,185,66,0.45));
+    transition: top 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    text-align: right;
+  }
+  #crystal-change-alert.show { top: 16px; }
+  #crystal-change-alert .ca-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-weight: 900; font-size: 0.92rem; margin-bottom: 5px;
+  }
+  #crystal-change-alert .ca-body { font-size: 0.82rem; color: #f1f5f9; line-height: 1.5; }
+  #crystal-change-alert .ca-close {
+    background: transparent; border: none; color: #94a3b8; font-size: 1rem; cursor: pointer; padding: 0 4px;
+  }
+
 </style>
 </head>
 <body>
 <div id="toast"></div>
+<div id="floating-crystal-orb" onclick="openCrystalFromFloating()" title="البلورة السحرية لمحل لامير — اضغط للفتح">
+  <span class="f-orb-pct" id="f_orb_pct">--%</span>
+  <span class="f-orb-lbl">لامير 🔮</span>
+</div>
+<div id="crystal-change-alert">
+  <div class="ca-head">
+    <span id="ca_title">🔮 تغيّر لون البلورة السحرية!</span>
+    <button class="ca-close" onclick="document.getElementById('crystal-change-alert').classList.remove('show')">✖</button>
+  </div>
+  <div class="ca-body" id="ca_body"></div>
+</div>
 
 <header>
   <div class="header-top">
@@ -2528,6 +2593,61 @@ function previewCrystalOffset(offsetMins) {
   previewCrystalMinutes(totalMins);
 }
 
+
+// === Floating Crystal & Live Change Alert ===
+let _lastKnownCrystalTier = null;
+let _alertHideTimer = null;
+
+function openCrystalFromFloating() {
+  const btn = document.querySelector("button[onclick*=\"tab-crystal\"]");
+  if (btn) switchTab('tab-crystal', btn);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function playCrystalChime(isPositive) {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(isPositive ? 660 : 330, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(isPositive ? 880 : 220, ctx.currentTime + 0.25);
+    gain.gain.setValueAtTime(0.18, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.46);
+  } catch (e) {}
+}
+
+function showCrystalChangeAlert(evalData, isManualTest = false) {
+  const box = document.getElementById('crystal-change-alert');
+  if (!box) return;
+  box.style.borderColor = evalData.tier.color;
+  box.style.setProperty('--alert-glow', evalData.tier.glow);
+  const tierShort = evalData.tier.name.split('—')[0].trim();
+  document.getElementById('ca_title').innerHTML = `🔮 ${isManualTest ? 'الحالة الحالية' : 'تغيّر لون البلورة الآن'}: <span style="color:${evalData.tier.color}">${tierShort} (${evalData.score}%)</span>`;
+  document.getElementById('ca_body').innerHTML = `<strong>${evalData.tier.headline}</strong><br>${evalData.tier.action}`;
+  box.classList.add('show');
+  playCrystalChime(evalData.score >= 50);
+  clearTimeout(_alertHideTimer);
+  _alertHideTimer = setTimeout(() => box.classList.remove('show'), 9000);
+}
+
+function updateFloatingCrystal(evalData) {
+  const fOrb = document.getElementById('floating-crystal-orb');
+  if (!fOrb) return;
+  fOrb.style.setProperty('--f-orb-color', evalData.tier.color);
+  fOrb.style.setProperty('--f-orb-glow', evalData.tier.glow);
+  document.getElementById('f_orb_pct').textContent = evalData.score + '%';
+
+  if (_lastKnownCrystalTier && _lastKnownCrystalTier !== evalData.tier.id) {
+    showCrystalChangeAlert(evalData, false);
+  }
+  _lastKnownCrystalTier = evalData.tier.id;
+}
+
 function renderCrystalOrb(evalData) {
   lastCrystalEval = evalData;
   const orb = document.getElementById('crystal_orb');
@@ -2550,6 +2670,7 @@ function renderCrystalOrb(evalData) {
 
   const fmtPts = (n) => n > 0 ? `<span class="tag tag-pos">+${n}</span>` : n < 0 ? `<span class="tag tag-neg">${n}</span>` : `<span class="tag tag-neu">0</span>`;
 
+  updateFloatingCrystal(evalData);
   renderCrystalFutureStrip(evalData);
 
   document.getElementById('crystal_breakdown_box').innerHTML = `
