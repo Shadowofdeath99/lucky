@@ -846,6 +846,7 @@
       <div class="grid-3" style="margin-bottom:10px;">
         <button class="btn btn-emerald" style="margin-top:0;" onclick="setCrystalLiveMode()">🟢 عودة للبث المباشر (LIVE)</button>
         <button class="btn btn-violet" id="btn_enable_notif" style="margin-top:0;" onclick="enableCrystalNotifications()">🔔 تفعيل إشعارات الخلفية</button>
+        <button class="btn btn-outline" style="margin-top:0;" onclick="testFakeCrystalChange()">🧪 اختبار تنبيه وهمي</button>
         <button class="btn btn-rose" style="margin-top:0;" onclick="exportPDFReport('crystal')">📄 تصدير PDF للبلورة والـ 24 ساعة</button>
         <button class="btn btn-cyan" style="margin-top:0;" onclick="quickCopyFromTab('crystal')">📋 نسخ تقرير البلورة</button>
       </div>
@@ -2622,6 +2623,29 @@ function playCrystalChime(isPositive) {
   } catch (e) {}
 }
 
+
+
+let _fakeTestIdx = 0;
+function testFakeCrystalChange() {
+  const samples = [
+    { score: 94, tier: CRYSTAL_TIERS[0] }, // ذهبي ساطع
+    { score: 78, tier: CRYSTAL_TIERS[1] }, // بنفسجي
+    { score: 26, tier: CRYSTAL_TIERS[4] }  // أحمر
+  ];
+  const pick = samples[_fakeTestIdx % samples.length];
+  _fakeTestIdx++;
+
+  // تحديث لون البلورة العائمة فوراً للتجربة
+  const fOrb = document.getElementById('floating-crystal-orb');
+  if (fOrb) {
+    fOrb.style.setProperty('--f-orb-color', pick.tier.color);
+    fOrb.style.setProperty('--f-orb-glow', pick.tier.glow);
+    document.getElementById('f_orb_pct').textContent = pick.score + '%';
+  }
+
+  // إطلاق بانر الشاشة + الصوت + إشعار المتصفح الرسمي
+  showCrystalChangeAlert(pick, false);
+}
 
 function enableCrystalNotifications() {
   if (!("Notification" in window)) {
